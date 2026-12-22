@@ -139,7 +139,10 @@ model SystemSetting {
 }
 
 
-enum CampaignStatus { DRAFT SUBMITTED UNDER_REVIEW APPROVED REJECTED INFO_REQUESTED PAUSED SUSPENDED }
+enum CampaignStatus {
+  DRAFT
+  [STRIPPED 66 bytes]
+}
 
 model Campaign {
   id String @id
