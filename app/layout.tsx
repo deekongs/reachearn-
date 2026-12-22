@@ -24,7 +24,7 @@ export default async function RootLayout({children}:{children:React.ReactNode}){
      <a href="/advertiser/apply">Advertise</a><a href="/login">Log in</a><ThemeToggle/><a className="btn" href="/register">Register</a>
     </>}
    </MobileNav>
-  </header><GlobalLoader/>{user&&<MobileDrawer role={user.role}/>}{children}
+  </header><GlobalLoader/>{user&&<MobileDrawer role={user.role} name={user.profile?.displayName||user.email}/>}{children}
   <footer className="footer">ReachEarn · Promote campaigns. Reach people. Earn rewards.</footer>
  </body></html>
 }

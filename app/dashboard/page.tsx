@@ -24,25 +24,25 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
  const link=(s:string,label:string,badge?:number)=>
   <a key={s} href={'/dashboard?section='+s} className={'side-link'+(section===s?' active':'')}>{label}{badge?<> <span className="badge">{badge}</span></>:null}</a>
  return <div className="shell">
-  <aside className="sidebar">
+  <aside className="sidebar"><div className="drawer-top"><div className="logo-mark">R</div><div className="logo">Reach<span>Earn</span></div></div><div className="side-head">Menu</div>
    <div className="side-user"><b>{user.profile?.displayName||user.email}</b><br/><span className="badge">{user.role}</span></div>
-   {link('overview','Overview')}
-   {link('notifications','Notifications',notes.filter(n=>!n.read).length||undefined)}
-   <a className="side-link" href="/marketplace">Marketplace</a>
-   {link('joined','My campaigns',joined.length||undefined)}
-   {(user.role==='ADVERTISER'||isAdmin)&&link('campaigns','My created campaigns')}
-   <a className="side-link" href="/profile">Profile</a>
-   <a className="side-link" href="/verification">Verification</a>
+   {link('overview','◐ Overview')}
+   {link('notifications','🔔 Notifications',notes.filter(n=>!n.read).length||undefined)}
+   <a className="side-link" href="/marketplace">⌂ Marketplace</a>
+   {link('joined','◎ My campaigns',joined.length||undefined)}
+   {(user.role==='ADVERTISER'||isAdmin)&&link('campaigns','▦ My created campaigns')}
+   <a className="side-link" href="/profile">○ Profile</a>
+   <a className="side-link" href="/verification">🛡 Verification</a>
    {!isAdmin&&<a className="side-link" href="/advertiser/apply">Advertiser application</a>}
-   {!isAdmin&&link('applications','My application status')}
+   {!isAdmin&&link('applications','▤ My application status')}
    {isAdmin&&<a className="side-link" href="/campaigns/new">Create campaign</a>}
    {isAdmin&&<><div className="side-head">Admin</div>
-    {link('verifications','Verification queue',verifs.length||undefined)}
-    {link('applications','Applications',apps.filter(a=>a.status==='SUBMITTED').length||undefined)}
-    {link('members','Members')}
-    {link('all-campaigns','Campaigns',allCampaigns.length||undefined)}
-    {link('campaign-review','Campaign review',allCampaigns.filter((c:any)=>c.status==='SUBMITTED').length||undefined)}
-    {link('reports','Reports',reports.filter((r:any)=>r.status==='PENDING').length||undefined)}</>}
+    {link('verifications','🛡 Verification queue',verifs.length||undefined)}
+    {link('applications','▤ Applications',apps.filter(a=>a.status==='SUBMITTED').length||undefined)}
+    {link('members','👥 Members')}
+    {link('all-campaigns','☰ Campaigns',allCampaigns.length||undefined)}
+    {link('campaign-review','✓ Campaign review',allCampaigns.filter((c:any)=>c.status==='SUBMITTED').length||undefined)}
+    {link('reports','⚑ Reports',reports.filter((r:any)=>r.status==='PENDING').length||undefined)}</>}
   </aside>
   <main className="shell-main"><SidebarToggle/>
    {!user.emailVerifiedAt&&<div className="card" style={{borderColor:'#e6a817',marginBottom:18}}>
