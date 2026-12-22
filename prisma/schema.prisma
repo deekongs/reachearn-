@@ -56,6 +56,8 @@ model User {
   emailVerifiedAt        DateTime?
   emailVerifyTokenHash   String?
   emailVerifyExpiresAt   DateTime?
+  campaigns              Campaign[]
+  participations         Participation[]
 }
 
 model Profile {
@@ -134,4 +136,55 @@ model AuditLog {
 model SystemSetting {
   key   String @id
   value String
+}
+
+
+enum CampaignStatus { DRAFT SUBMITTED UNDER_REVIEW APPROVED REJECTED INFO_REQUESTED PAUSED SUSPENDED }
+
+model Campaign {
+  id String @id
+  ownerId String
+  owner User @relation(fields: [ownerId], references: [id])
+  title String
+  category String
+  objective String?
+  description String
+  campaignType String @default("free")
+  rewardAmountNgn Int?
+  rewardUnit String?
+  commissionPercent Float?
+  qualifyingConditions String?
+  eligibilityLevel String @default("open")
+  country String @default("Nigeria")
+  requiredChannels String[]
+  startDate DateTime
+  endDate DateTime
+  maxParticipants Int?
+  status CampaignStatus @default(DRAFT)
+  reviewerNote String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime
+  tasks CampaignTask[]
+  participations Participation[]
+}
+
+model CampaignTask {
+  id String @id
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  title String
+  instructions String
+  channel String?
+}
+
+model Participation {
+  id String @id
+  campaignId String
+  campaign Campaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId String
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  referralCode String @unique
+  status String @default("JOINED")
+  createdAt DateTime @default(now())
+  @@unique([campaignId, userId])
 }
