@@ -1,87 +1,133 @@
-generator client { provider = "prisma-client-js" }
-datasource db { provider = "postgresql"; url = env("DATABASE_URL"); directUrl = env("DIRECT_URL") }
-enum Role { MEMBER VERIFIED_MEMBER ADVERTISER ADMIN SUPER_ADMIN }
-enum VerificationStep { CONTACT IDENTITY FEE }
-enum ReviewStatus { NOT_STARTED PENDING APPROVED REJECTED WAIVED }
-enum ApplicationStatus { DRAFT SUBMITTED UNDER_REVIEW APPROVED REJECTED INFO_REQUESTED SUSPENDED }
-model User {
-  id String @id @default(cuid())
-  email String @unique
-  passwordHash String
-  role Role @default(MEMBER)
-  suspended Boolean @default(false)
-  profile Profile?
-  verifications MemberVerification[]
-  advertiserApplications AdvertiserApplication[]
-  notifications Notification[]
-  auditLogs AuditLog[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+generator client {
+  provider = "prisma-client-js"
 }
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum Role {
+  MEMBER
+  VERIFIED_MEMBER
+  ADVERTISER
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum VerificationStep {
+  CONTACT
+  IDENTITY
+  FEE
+}
+
+enum ReviewStatus {
+  NOT_STARTED
+  PENDING
+  APPROVED
+  REJECTED
+  WAIVED
+}
+
+enum ApplicationStatus {
+  DRAFT
+  SUBMITTED
+  UNDER_REVIEW
+  APPROVED
+  REJECTED
+  INFO_REQUESTED
+  SUSPENDED
+}
+
+model User {
+  id                     String                  @id @default(cuid())
+  email                  String                  @unique
+  passwordHash           String
+  role                   Role                    @default(MEMBER)
+  suspended              Boolean                 @default(false)
+  profile                Profile?
+  verifications          MemberVerification[]
+  advertiserApplications AdvertiserApplication[]
+  notifications          Notification[]
+  auditLogs              AuditLog[]
+  createdAt              DateTime                @default(now())
+  updatedAt              DateTime                @updatedAt
+}
+
 model Profile {
-  id String @id @default(cuid())
-  userId String @unique
-  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
+  id          String   @id @default(cuid())
+  userId      String   @unique
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   displayName String
-  phone String
-  country String @default("Nigeria")
-  city String?
-  bio String?
-  channels String[] @default([])
-  idType String?
-  idLast4 String? // never store full ID number
-  inviteCode String @unique @default(cuid())
+  phone       String
+  country     String   @default("Nigeria")
+  city        String?
+  bio         String?
+  channels    String[] @default([])
+  idType      String?
+  idLast4     String?
+  inviteCode  String   @unique @default(cuid())
   invitedById String?
 }
+
 model MemberVerification {
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  step VerificationStep
-  status ReviewStatus @default(PENDING)
-  feeAmountNgn Int? // 1000 for FEE step
+  id           String           @id @default(cuid())
+  userId       String
+  user         User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  step         VerificationStep
+  status       ReviewStatus     @default(PENDING)
+  feeAmountNgn Int?
   reviewedById String?
-  reviewedAt DateTime?
-  createdAt DateTime @default(now())
-  @@unique([userId,step])
+  reviewedAt   DateTime?
+  createdAt    DateTime         @default(now())
+
+  @@unique([userId, step])
 }
+
 model AdvertiserApplication {
-  id String @id @default(cuid())
-  applicantId String
-  applicant User @relation(fields:[applicantId],references:[id])
-  businessName String
-  category String
-  contactName String
-  email String
-  phone String
-  website String?
-  address String?
-  country String @default("Nigeria")
+  id                  String            @id @default(cuid())
+  applicantId         String
+  applicant           User              @relation(fields: [applicantId], references: [id])
+  businessName        String
+  category            String
+  contactName         String
+  email               String
+  phone               String
+  website             String?
+  address             String?
+  country             String            @default("Nigeria")
   registrationDetails String?
-  description String
-  intendedCategories String?
-  status ApplicationStatus @default(DRAFT)
-  reviewerNote String?
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  description         String
+  intendedCategories  String?
+  status              ApplicationStatus @default(DRAFT)
+  reviewerNote        String?
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 }
+
 model Notification {
-  id String @id @default(cuid())
-  userId String
-  user User @relation(fields:[userId],references:[id],onDelete:Cascade)
-  title String
-  body String
-  read Boolean @default(false)
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String
+  body      String
+  read      Boolean  @default(false)
   createdAt DateTime @default(now())
 }
+
 model AuditLog {
-  id String @id @default(cuid())
-  actorId String
-  actor User @relation(fields:[actorId],references:[id])
-  action String
-  entity String
-  entityId String
-  metadata Json?
+  id        String   @id @default(cuid())
+  actorId   String
+  actor     User     @relation(fields: [actorId], references: [id])
+  action    String
+  entity    String
+  entityId  String
+  metadata  Json?
   createdAt DateTime @default(now())
 }
-model SystemSetting { key String @id; value String }
+
+model SystemSetting {
+  key   String @id
+  value String
+}
