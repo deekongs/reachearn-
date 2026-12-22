@@ -138,7 +138,6 @@ model SystemSetting {
   value String
 }
 
-
 enum CampaignStatus {
   DRAFT
   [STRIPPED 66 bytes]
