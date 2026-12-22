@@ -67,6 +67,7 @@ model Profile {
   channels    String[] @default([])
   idType      String?
   idLast4     String?
+  idHash      String?  @unique
   inviteCode  String   @unique @default(cuid())
   invitedById String?
 }
