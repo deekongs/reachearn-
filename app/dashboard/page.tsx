@@ -5,6 +5,8 @@ import ReviewButtons from '@/components/ReviewButtons'
 import ResendVerification from '@/components/ResendVerification'
 import CampaignReviewButtons from '@/components/CampaignReviewButtons'
 import MarkReadButton from '@/components/MarkReadButton'
+import ReportActions from '@/components/ReportActions'
+import SidebarToggle from '@/components/SidebarToggle'
 export const dynamic='force-dynamic'
 export default async function Page({searchParams}:{searchParams:Promise<{section?:string}>}){
  const user:any=await currentUser(); if(!user) redirect('/login')
@@ -17,6 +19,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
  const allCampaigns=isAdmin?await (db as any).campaign.findMany({include:{owner:{include:{profile:true}},_count:{select:{participations:true}}},orderBy:{createdAt:'desc'},take:100}):[]
  const myCampaigns=await (db as any).campaign.findMany({where:{ownerId:user.id},orderBy:{createdAt:'desc'}})
  const joined=await (db as any).participation.findMany({where:{userId:user.id},include:{campaign:true},orderBy:{createdAt:'desc'}})
+ const reports=isAdmin?await (db as any).campaignReport.findMany({include:{campaign:{include:{owner:{include:{profile:true}}}},reporter:{include:{profile:true}}},orderBy:{createdAt:'desc'},take:100}).catch(()=>[]):[]
  const verifs=isAdmin?await db.memberVerification.findMany({where:{status:'PENDING'},include:{user:{include:{profile:true}}},orderBy:{createdAt:'asc'}}):[]
  const link=(s:string,label:string,badge?:number)=>
   <a key={s} href={'/dashboard?section='+s} className={'side-link'+(section===s?' active':'')}>{label}{badge?<> <span className="badge">{badge}</span></>:null}</a>
@@ -37,9 +40,11 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     {link('verifications','Verification queue',verifs.length||undefined)}
     {link('applications','Applications',apps.filter(a=>a.status==='SUBMITTED').length||undefined)}
     {link('members','Members')}
-    {link('campaign-review','Campaign review',allCampaigns.filter((c:any)=>c.status==='SUBMITTED').length||undefined)}</>}
+    {link('all-campaigns','Campaigns',allCampaigns.length||undefined)}
+    {link('campaign-review','Campaign review',allCampaigns.filter((c:any)=>c.status==='SUBMITTED').length||undefined)}
+    {link('reports','Reports',reports.filter((r:any)=>r.status==='PENDING').length||undefined)}</>}
   </aside>
-  <main className="shell-main">
+  <main className="shell-main"><SidebarToggle/>
    {!user.emailVerifiedAt&&<div className="card" style={{borderColor:'#e6a817',marginBottom:18}}>
      <h3>Verify your email</h3>
      <p className="muted">We sent a verification link to <b>{user.email}</b>. Some features stay locked until you verify.</p>
@@ -53,7 +58,13 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
      {isAdmin&&<div className="card"><h3>Pending reviews</h3><div className="stat">{verifs.length+apps.filter(a=>a.status==='SUBMITTED').length}</div></div>}
     </section></>}
    {section==='notifications'&&<><h1>Notifications</h1>{notes.some(n=>!n.read)&&<p><MarkReadButton/></p>}
-    {notes.length===0?<p className="muted">No notifications yet.</p>:notes.map(n=><div className="card" key={n.id} style={{marginBottom:10,opacity:n.read?0.65:1}}><b>{n.title}</b>{!n.read&&<> <span className="badge">NEW</span></>}<p className="muted" style={{margin:'4px 0'}}>{n.body}</p></div>)}</>}
+    {notes.length===0?<div className="card empty"><div className="icon">🔔</div><h3>No notifications yet</h3><p className="muted">Updates about your campaigns and applications will appear here.</p></div>:
+    <div className="note-list">{notes.map(n=><div className={'note'+(n.read?' read':' unread')} key={n.id}>
+     <div className="note-dot">{n.read?'○':'●'}</div>
+     <div style={{flex:1}}><b>{n.title}</b>{!n.read&&<> <span className="badge">NEW</span></>}
+     <p className="muted" style={{margin:'4px 0'}}>{n.body}</p>
+     <small className="muted">🕐 {n.createdAt.toLocaleString('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',year:'numeric',hour:'numeric',minute:'2-digit'})}</small></div>
+    </div>)}</div>}</>}
    {section==='members'&&isAdmin&&<><h1>Members</h1>
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
     <tbody>{members.map(m=><tr key={m.id}><td>{m.profile?.displayName||'-'}</td><td>{m.email}</td><td>{m.profile?.phone||'-'}</td><td><span className="badge">{m.role}</span></td><td>{m.createdAt.toLocaleDateString()}</td></tr>)}</tbody></table></div></>}
@@ -85,6 +96,24 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn+' '+c.rewardUnit):c.campaignType}</td>
     <td>{c._count.participations}</td><td><span className="badge">{c.status}</span></td>
     <td><CampaignReviewButtons id={c.id}/></td></tr>)}</tbody></table></div>}</>}
+
+   {section==='all-campaigns'&&isAdmin&&<><h1>All campaigns</h1>
+    {allCampaigns.length===0?<p className="muted">No campaigns created yet.</p>:
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Campaign</th><th>Creator</th><th>Reward</th><th>Joined</th><th>Reports</th><th>Status</th><th>Created</th></tr></thead>
+    <tbody>{allCampaigns.map((c:any)=><tr key={c.id}><td><b>{c.title}</b><div className="muted">{c.category}</div></td>
+    <td>{c.owner.profile?.displayName||'-'}<div className="muted">{c.owner.email}</div></td>
+    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn.toLocaleString()+' '+c.rewardUnit):c.campaignType}</td>
+    <td>{c._count.participations}</td>
+    <td>{reports.filter((r:any)=>r.campaignId===c.id&&r.status==='PENDING').length||'-'}</td>
+    <td><span className="badge">{c.status}</span></td><td>{c.createdAt.toLocaleDateString('en-NG')}</td></tr>)}</tbody></table></div>}</>}
+   {section==='reports'&&isAdmin&&<><h1>Campaign reports</h1>
+    {reports.length===0?<div className="card empty"><div className="icon">🛡️</div><h3>No reports</h3><p className="muted">When members report a deceptive campaign, it will appear here.</p></div>:
+    reports.map((r:any)=><div className="card" key={r.id} style={{marginBottom:12}}>
+     <div style={{display:'flex',justifyContent:'space-between',gap:10,flexWrap:'wrap'}}><b>🚩 {r.campaign.title}</b><span className="badge">{r.status}</span></div>
+     <p style={{margin:'8px 0'}}><b>{r.reason}</b>{r.details&&<span className="muted"> — {r.details}</span>}</p>
+     <p className="muted">Campaign by {r.campaign.owner.profile?.displayName||r.campaign.owner.email} · Reported by {r.reporter.profile?.displayName||r.reporter.email} · {r.createdAt.toLocaleString('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</p>
+     {r.status==='PENDING'&&<ReportActions id={r.id}/>}
+    </div>)}</>}
   </main>
  </div>
 }
