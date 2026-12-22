@@ -1,0 +1,2 @@
+export const BUSINESS_CATEGORIES=['Retail & E-commerce','Food & Restaurants','Fashion & Beauty','Health & Wellness','Education & Training','Real Estate','Automotive','Technology & Apps','Finance & Fintech','Entertainment & Events','Travel & Hospitality','Agriculture','Professional Services','Logistics & Delivery','Other']
+export const CAMPAIGN_CATEGORIES=['Product Launch','Sales & Promotions','Brand Awareness','App Downloads','Event Promotion','Lead Generation','Website Traffic','Social Media Growth','Referral Programme','Other']
