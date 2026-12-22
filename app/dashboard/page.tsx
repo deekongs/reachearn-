@@ -51,7 +51,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
      <p><ResendVerification/></p></div>}
    {section==='overview'&&<><h1>Hello, {user.profile?.displayName||user.email}</h1>
     <section className="grid">
-     <div className="card"><h3>Your role</h3><span className="badge">{user.role}</span></div>
+     
      <div className="card"><h3>Invite code</h3><p className="stat" style={{fontSize:24}}>{user.profile?.inviteCode}</p></div>
      <div className="card"><h3>Email</h3><p>{user.email}</p><span className="badge">{user.emailVerifiedAt?'VERIFIED':'NOT VERIFIED'}</span></div>
      {isAdmin&&<div className="card"><h3>Members</h3><div className="stat">{members.length}</div></div>}

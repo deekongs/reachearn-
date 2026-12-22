@@ -124,3 +124,29 @@ html,body{overflow-x:hidden}
  .sidebar{z-index:60}
  .side-toggle{position:relative;z-index:40}
 }
+
+/* ===== Global loader, drawer everywhere, dark mobile sidebar, card tables ===== */
+.load-bar{position:fixed;top:0;left:0;height:4px;z-index:200;background:linear-gradient(90deg,var(--brand),var(--gold));animation:loadslide 1.1s ease-in-out infinite}
+@keyframes loadslide{0%{width:0;margin-left:0}55%{width:65%}100%{width:100%;margin-left:0}}
+.load-pill{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:200;background:var(--surface);color:var(--text);border:1px solid var(--line);border-radius:99px;padding:10px 20px;display:flex;gap:10px;align-items:center;font-weight:700;box-shadow:0 14px 34px rgba(0,0,0,.22);animation:fadeUp .25s ease both}
+.drawer-btn{display:none;margin:14px 14px 0}
+.drawer-close{display:none;background:none;border:0;font-size:22px;color:var(--text);align-self:flex-end;cursor:pointer;padding:4px 8px}
+[data-theme=dark] .sidebar{background:#101812!important}
+[data-theme=dark] .sidebar .side-link{color:#e8f2ec!important}
+[data-theme=dark] .sidebar .side-link.active{color:#fff!important}
+[data-theme=dark] .side-head{color:#9db4a6!important}
+@media(max-width:860px){
+ .drawer-btn{display:inline-flex}
+ .drawer{transform:translateX(-105%)}
+ .drawer.open{transform:none}
+ .drawer-close{display:block}
+ .side-backdrop.show{display:block;opacity:1;pointer-events:auto}
+ /* tables become stacked cards */
+ .tablewrap{overflow:visible;background:transparent;border:0;box-shadow:none}
+ table{min-width:0;background:transparent}
+ thead{display:none}
+ table,tbody,tr,td{display:block;width:100%}
+ tbody tr{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;animation:fadeUp .4s ease both}
+ td{border:0;padding:5px 0;font-size:15px;word-break:break-word}
+ td:empty{display:none}
+}
