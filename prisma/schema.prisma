@@ -58,6 +58,7 @@ model User {
   emailVerifyExpiresAt   DateTime?
   campaigns              Campaign[]
   participations         Participation[]
+  campaignReports        CampaignReport[]
 }
 
 model Profile {
@@ -174,6 +175,7 @@ model Campaign {
   updatedAt DateTime
   tasks CampaignTask[]
   participations Participation[]
+  reports CampaignReport[]
 }
 
 model CampaignTask {
@@ -195,4 +197,17 @@ model Participation {
   status String @default("JOINED")
   createdAt DateTime @default(now())
   @@unique([campaignId, userId])
+}
+
+model CampaignReport {
+  id         String    @id
+  campaignId String
+  campaign   Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  reporterId String
+  reporter   User      @relation(fields: [reporterId], references: [id], onDelete: Cascade)
+  reason     String
+  details    String?
+  status     String    @default("PENDING")
+  reviewedAt DateTime?
+  createdAt  DateTime  @default(now())
 }
