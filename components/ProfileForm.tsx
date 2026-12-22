@@ -9,6 +9,7 @@ export default function ProfileForm({p}:{p:any}){
   const r=await fetch('/api/profile',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...f,channels})})
   const d=await r.json().catch(()=>({}));setBusy(false);setMsg(r.ok?'Profile saved.':d.error||'Failed.')}
  return <form className="form" style={{maxWidth:560}} onSubmit={submit}><h1 style={{marginTop:0}}>Your profile</h1>
+  <label>Email<input className="input" value={p?.email||''} readOnly disabled/></label><p className="help">Email cannot be changed here. Your phone below is the one from registration; edit only if it has changed.</p>
   <label>Full name<input className="input" value={f.displayName} onChange={e=>setF({...f,displayName:e.target.value})}/></label>
   <label>Phone<input className="input" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})}/></label>
   <label>City<input className="input" value={f.city} onChange={e=>setF({...f,city:e.target.value})}/></label>

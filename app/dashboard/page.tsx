@@ -1,19 +1,61 @@
 import { redirect } from 'next/navigation'
 import { currentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
+import ReviewButtons from '@/components/ReviewButtons'
+import ResendVerification from '@/components/ResendVerification'
 export const dynamic='force-dynamic'
-export default async function Page(){
- const user=await currentUser(); if(!user) redirect('/login')
- const notes=await db.notification.findMany({where:{userId:user.id},orderBy:{createdAt:'desc'},take:10})
- return <main className="wrap"><h1>Hello, {user.profile?.displayName||user.email}</h1>
-  <section className="grid">
-   <div className="card"><h3>Your role</h3><span className="badge">{user.role}</span></div>
-   <div className="card"><h3>Invite code</h3><p className="stat" style={{fontSize:24}}>{user.profile?.inviteCode}</p></div>
-   <div className="card"><h3>Quick actions</h3><p><a href="/profile">Edit profile</a></p><p><a href="/verification">Verification</a></p><p><a href="/advertiser/apply">Advertiser application</a></p></div>
-  </section>
-  {(user.role==='ADMIN'||user.role==='SUPER_ADMIN')&&<p style={{marginTop:24}}><a className="btn" href="/admin">Open admin</a></p>}
-  <h2 style={{marginTop:36}}>Notifications</h2>
-  {notes.length===0?<p className="muted">No notifications yet.</p>:notes.map(n=><div className="card" key={n.id} style={{marginBottom:10}}><b>{n.title}</b><p className="muted" style={{margin:'4px 0'}}>{n.body}</p></div>)}
-  <form action="/api/auth/logout" method="post" style={{marginTop:24}}><button className="btn secondary">Log out</button></form>
- </main>
+export default async function Page({searchParams}:{searchParams:Promise<{section?:string}>}){
+ const user:any=await currentUser(); if(!user) redirect('/login')
+ const {section='overview'}=await searchParams
+ const isAdmin=user.role==='ADMIN'||user.role==='SUPER_ADMIN'
+ const notes=await db.notification.findMany({where:{userId:user.id},orderBy:{createdAt:'desc'},take:20})
+ const members=isAdmin?await db.user.findMany({include:{profile:true},orderBy:{createdAt:'desc'},take:100}):[]
+ const apps=isAdmin?await db.advertiserApplication.findMany({orderBy:{createdAt:'desc'},take:100})
+   :await db.advertiserApplication.findMany({where:{applicantId:user.id},orderBy:{createdAt:'desc'}})
+ const verifs=isAdmin?await db.memberVerification.findMany({where:{status:'PENDING'},include:{user:{include:{profile:true}}},orderBy:{createdAt:'asc'}}):[]
+ const link=(s:string,label:string,badge?:number)=>
+  <a key={s} href={'/dashboard?section='+s} className={'side-link'+(section===s?' active':'')}>{label}{badge?<> <span className="badge">{badge}</span></>:null}</a>
+ return <div className="shell">
+  <aside className="sidebar">
+   <div className="side-user"><b>{user.profile?.displayName||user.email}</b><br/><span className="badge">{user.role}</span></div>
+   {link('overview','Overview')}
+   {link('notifications','Notifications',notes.length||undefined)}
+   <a className="side-link" href="/profile">Profile</a>
+   <a className="side-link" href="/verification">Verification</a>
+   <a className="side-link" href="/advertiser/apply">Advertiser application</a>
+   {isAdmin&&<><div className="side-head">Admin</div>
+    {link('verifications','Verification queue',verifs.length||undefined)}
+    {link('applications','Applications',apps.filter(a=>a.status==='SUBMITTED').length||undefined)}
+    {link('members','Members')}</>}
+  </aside>
+  <main className="shell-main">
+   {!user.emailVerifiedAt&&<div className="card" style={{borderColor:'#e6a817',marginBottom:18}}>
+     <h3>Verify your email</h3>
+     <p className="muted">We sent a verification link to <b>{user.email}</b>. Some features stay locked until you verify.</p>
+     <p><ResendVerification/></p></div>}
+   {section==='overview'&&<><h1>Hello, {user.profile?.displayName||user.email}</h1>
+    <section className="grid">
+     <div className="card"><h3>Your role</h3><span className="badge">{user.role}</span></div>
+     <div className="card"><h3>Invite code</h3><p className="stat" style={{fontSize:24}}>{user.profile?.inviteCode}</p></div>
+     <div className="card"><h3>Email</h3><p>{user.email}</p><span className="badge">{user.emailVerifiedAt?'VERIFIED':'NOT VERIFIED'}</span></div>
+     {isAdmin&&<div className="card"><h3>Members</h3><div className="stat">{members.length}</div></div>}
+     {isAdmin&&<div className="card"><h3>Pending reviews</h3><div className="stat">{verifs.length+apps.filter(a=>a.status==='SUBMITTED').length}</div></div>}
+    </section></>}
+   {section==='notifications'&&<><h1>Notifications</h1>
+    {notes.length===0?<p className="muted">No notifications yet.</p>:notes.map(n=><div className="card" key={n.id} style={{marginBottom:10}}><b>{n.title}</b><p className="muted" style={{margin:'4px 0'}}>{n.body}</p></div>)}</>}
+   {section==='members'&&isAdmin&&<><h1>Members</h1>
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
+    <tbody>{members.map(m=><tr key={m.id}><td>{m.profile?.displayName||'-'}</td><td>{m.email}</td><td>{m.profile?.phone||'-'}</td><td><span className="badge">{m.role}</span></td><td>{m.createdAt.toLocaleDateString()}</td></tr>)}</tbody></table></div></>}
+   {section==='applications'&&<><h1>{isAdmin?'Advertiser applications':'My applications'}</h1>
+    {apps.length===0?<p className="muted">No applications yet.</p>:
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Business</th><th>Category</th><th>Contact</th><th>Status</th>{isAdmin&&<th>Action</th>}</tr></thead>
+    <tbody>{apps.map(a=><tr key={a.id}><td>{a.businessName}{a.reviewerNote&&<div className="muted">{a.reviewerNote}</div>}</td><td>{a.category}</td><td>{a.email}</td><td><span className="badge">{a.status}</span></td>
+    {isAdmin&&<td><ReviewButtons kind="application" id={a.id}/></td>}</tr>)}</tbody></table></div>}</>}
+   {section==='verifications'&&isAdmin&&<><h1>Verification queue</h1>
+    {verifs.length===0?<p className="muted">Nothing pending.</p>:
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Member</th><th>Step</th><th>ID</th><th>Action</th></tr></thead>
+    <tbody>{verifs.map(v=><tr key={v.id}><td>{v.user.profile?.displayName||v.user.email}</td><td>{v.step}</td><td>{v.user.profile?.idType||'-'} {v.user.profile?.idLast4?'••'+v.user.profile.idLast4:''}</td>
+    <td><ReviewButtons kind="verification" id={v.id}/></td></tr>)}</tbody></table></div>}</>}
+  </main>
+ </div>
 }
