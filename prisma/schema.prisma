@@ -138,9 +138,15 @@ model SystemSetting {
   value String
 }
 
-enum CampaignStatus {
-  DRAFT
-  [STRIPPED 66 bytes]
+enum CampaignStatus { 
+DRAFT 
+SUBMITTED 
+UNDER_REVIEW 
+APPROVED 
+REJECTED 
+INFO_REQUESTED 
+PAUSED 
+SUSPENDED 
 }
 
 model Campaign {
