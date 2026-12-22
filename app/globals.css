@@ -105,3 +105,22 @@ th,td{border-bottom-color:var(--line)}.side-user{border-bottom-color:var(--line)
  .hero h1{font-size:34px}.page-hero h1{font-size:28px}
  .profile-head{padding:22px}.avatar{width:64px;height:64px;font-size:24px}
 }
+
+/* ===== Fix: dark sidebar links, drawer close, mobile table overflow ===== */
+.side-link{color:var(--text)!important}
+.side-link:hover{background:color-mix(in srgb,var(--brand) 12%,var(--surface));text-decoration:none}
+.side-link.active{background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff!important}
+.side-head{color:var(--muted)}
+.badge{align-self:flex-start}
+html,body{overflow-x:hidden}
+.shell-main{min-width:0;padding:28px}
+.tablewrap{max-width:100%;overflow-x:auto}
+.side-backdrop{display:none}
+@media(max-width:860px){
+ .shell-main{padding:18px 14px}
+ table{min-width:520px}
+ .side-backdrop{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:55;opacity:0;pointer-events:none;transition:opacity .3s}
+ body.side-open .side-backdrop{opacity:1;pointer-events:auto}
+ .sidebar{z-index:60}
+ .side-toggle{position:relative;z-index:40}
+}
