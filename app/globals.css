@@ -234,3 +234,9 @@ html,body{overflow-x:hidden}
  .sidebar{padding:24px 18px 28px}
  .sidebar .side-link{padding:15px 16px;font-size:17px;border-radius:16px}
 }
+
+/* ===== Fix: dark active pill contrast ===== */
+html[data-theme=dark] .sidebar a.side-link.active{background:#eef6f1!important;color:#07301d!important}
+html[data-theme=dark] .sidebar a.side-link.active *{color:#07301d!important}
+html[data-theme=dark] .sidebar a.side-link.active .badge{background:var(--brand)!important;color:#fff!important}
+html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!important;color:#fff!important}

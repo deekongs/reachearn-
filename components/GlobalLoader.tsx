@@ -17,7 +17,7 @@ export default function GlobalLoader(){
     start();return
    }
    const btn=(e.target as HTMLElement).closest('button') as HTMLButtonElement|null
-   if(btn&&btn.type==='submit')start()
+   if(btn&&btn.type==='submit'&&btn.form)start()
   }
   function onSubmit(){start()}
   document.addEventListener('click',onClick)
