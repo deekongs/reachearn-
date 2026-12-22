@@ -1,0 +1,1 @@
+export default function Dashboard(){return <section><h1>Member dashboard</h1><p>Profile, progressive verification, invitations and notifications. Wire to session user in auth milestone.</p></section>}
