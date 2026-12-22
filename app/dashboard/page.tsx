@@ -3,6 +3,8 @@ import { currentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import ReviewButtons from '@/components/ReviewButtons'
 import ResendVerification from '@/components/ResendVerification'
+import CampaignReviewButtons from '@/components/CampaignReviewButtons'
+import MarkReadButton from '@/components/MarkReadButton'
 export const dynamic='force-dynamic'
 export default async function Page({searchParams}:{searchParams:Promise<{section?:string}>}){
  const user:any=await currentUser(); if(!user) redirect('/login')
@@ -12,6 +14,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
  const members=isAdmin?await db.user.findMany({include:{profile:true},orderBy:{createdAt:'desc'},take:100}):[]
  const apps=isAdmin?await db.advertiserApplication.findMany({orderBy:{createdAt:'desc'},take:100})
    :await db.advertiserApplication.findMany({where:{applicantId:user.id},orderBy:{createdAt:'desc'}})
+ const allCampaigns=isAdmin?await (db as any).campaign.findMany({include:{owner:{include:{profile:true}},_count:{select:{participations:true}}},orderBy:{createdAt:'desc'},take:100}):[]
+ const myCampaigns=await (db as any).campaign.findMany({where:{ownerId:user.id},orderBy:{createdAt:'desc'}})
+ const joined=await (db as any).participation.findMany({where:{userId:user.id},include:{campaign:true},orderBy:{createdAt:'desc'}})
  const verifs=isAdmin?await db.memberVerification.findMany({where:{status:'PENDING'},include:{user:{include:{profile:true}}},orderBy:{createdAt:'asc'}}):[]
  const link=(s:string,label:string,badge?:number)=>
   <a key={s} href={'/dashboard?section='+s} className={'side-link'+(section===s?' active':'')}>{label}{badge?<> <span className="badge">{badge}</span></>:null}</a>
@@ -19,14 +24,20 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
   <aside className="sidebar">
    <div className="side-user"><b>{user.profile?.displayName||user.email}</b><br/><span className="badge">{user.role}</span></div>
    {link('overview','Overview')}
-   {link('notifications','Notifications',notes.length||undefined)}
+   {link('notifications','Notifications',notes.filter(n=>!n.read).length||undefined)}
+   <a className="side-link" href="/marketplace">Marketplace</a>
+   {link('joined','My campaigns',joined.length||undefined)}
+   {(user.role==='ADVERTISER'||isAdmin)&&link('campaigns','My created campaigns')}
    <a className="side-link" href="/profile">Profile</a>
    <a className="side-link" href="/verification">Verification</a>
-   <a className="side-link" href="/advertiser/apply">Advertiser application</a>
+   {!isAdmin&&<a className="side-link" href="/advertiser/apply">Advertiser application</a>}
+   {!isAdmin&&link('applications','My application status')}
+   {isAdmin&&<a className="side-link" href="/campaigns/new">Create campaign</a>}
    {isAdmin&&<><div className="side-head">Admin</div>
     {link('verifications','Verification queue',verifs.length||undefined)}
     {link('applications','Applications',apps.filter(a=>a.status==='SUBMITTED').length||undefined)}
-    {link('members','Members')}</>}
+    {link('members','Members')}
+    {link('campaign-review','Campaign review',allCampaigns.filter((c:any)=>c.status==='SUBMITTED').length||undefined)}</>}
   </aside>
   <main className="shell-main">
    {!user.emailVerifiedAt&&<div className="card" style={{borderColor:'#e6a817',marginBottom:18}}>
@@ -41,8 +52,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
      {isAdmin&&<div className="card"><h3>Members</h3><div className="stat">{members.length}</div></div>}
      {isAdmin&&<div className="card"><h3>Pending reviews</h3><div className="stat">{verifs.length+apps.filter(a=>a.status==='SUBMITTED').length}</div></div>}
     </section></>}
-   {section==='notifications'&&<><h1>Notifications</h1>
-    {notes.length===0?<p className="muted">No notifications yet.</p>:notes.map(n=><div className="card" key={n.id} style={{marginBottom:10}}><b>{n.title}</b><p className="muted" style={{margin:'4px 0'}}>{n.body}</p></div>)}</>}
+   {section==='notifications'&&<><h1>Notifications</h1>{notes.some(n=>!n.read)&&<p><MarkReadButton/></p>}
+    {notes.length===0?<p className="muted">No notifications yet.</p>:notes.map(n=><div className="card" key={n.id} style={{marginBottom:10,opacity:n.read?0.65:1}}><b>{n.title}</b>{!n.read&&<> <span className="badge">NEW</span></>}<p className="muted" style={{margin:'4px 0'}}>{n.body}</p></div>)}</>}
    {section==='members'&&isAdmin&&<><h1>Members</h1>
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Role</th><th>Joined</th></tr></thead>
     <tbody>{members.map(m=><tr key={m.id}><td>{m.profile?.displayName||'-'}</td><td>{m.email}</td><td>{m.profile?.phone||'-'}</td><td><span className="badge">{m.role}</span></td><td>{m.createdAt.toLocaleDateString()}</td></tr>)}</tbody></table></div></>}
@@ -56,6 +67,24 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Member</th><th>Step</th><th>ID</th><th>Action</th></tr></thead>
     <tbody>{verifs.map(v=><tr key={v.id}><td>{v.user.profile?.displayName||v.user.email}</td><td>{v.step}</td><td>{v.user.profile?.idType||'-'} {v.user.profile?.idLast4?'••'+v.user.profile.idLast4:''}</td>
     <td><ReviewButtons kind="verification" id={v.id}/></td></tr>)}</tbody></table></div>}</>}
+
+   {section==='joined'&&<><h1>My campaigns</h1>
+    {joined.length===0?<p className="muted">You have not joined any campaign yet. <a href="/marketplace">Browse the marketplace</a></p>:
+    joined.map((p:any)=><div className="card" key={p.id} style={{marginBottom:12}}><b>{p.campaign.title}</b>
+     <p className="muted">Referral code: <b>{p.referralCode}</b></p></div>)}</>}
+   {section==='campaigns'&&<><h1>My created campaigns</h1><p><a className="btn" href="/campaigns/new">Create campaign</a></p>
+    {myCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Type</th><th>Reward</th><th>Status</th></tr></thead>
+    <tbody>{myCampaigns.map((c:any)=><tr key={c.id}><td>{c.title}{c.reviewerNote&&<div className="muted">{c.reviewerNote}</div>}</td><td>{c.campaignType}</td>
+    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn+' '+c.rewardUnit):'-'}</td><td><span className="badge">{c.status}</span></td></tr>)}</tbody></table></div>}</>}
+   {section==='campaign-review'&&isAdmin&&<><h1>Campaign review</h1>
+    {allCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
+    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Owner</th><th>Reward</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>{allCampaigns.map((c:any)=><tr key={c.id}><td>{c.title}<div className="muted">{c.qualifyingConditions}</div></td>
+    <td>{c.owner.profile?.displayName||c.owner.email}</td>
+    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn+' '+c.rewardUnit):c.campaignType}</td>
+    <td>{c._count.participations}</td><td><span className="badge">{c.status}</span></td>
+    <td><CampaignReviewButtons id={c.id}/></td></tr>)}</tbody></table></div>}</>}
   </main>
  </div>
 }
