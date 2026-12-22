@@ -240,3 +240,7 @@ html[data-theme=dark] .sidebar a.side-link.active{background:#eef6f1!important;c
 html[data-theme=dark] .sidebar a.side-link.active *{color:#07301d!important}
 html[data-theme=dark] .sidebar a.side-link.active .badge{background:var(--brand)!important;color:#fff!important}
 html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!important;color:#fff!important}
+
+/* ===== Fix: drawer desktop leak, preserve line breaks ===== */
+@media(min-width:861px){.drawer,.drawer-btn{display:none!important}}
+.prewrap{white-space:pre-wrap;word-break:break-word}

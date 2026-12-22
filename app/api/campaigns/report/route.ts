@@ -10,6 +10,8 @@ export async function POST(req:Request){
  if(!campaignId||reason.length<3) return NextResponse.json({error:'Choose a reason.'},{status:400})
  const campaign=await (db as any).campaign.findUnique({where:{id:campaignId}})
  if(!campaign) return NextResponse.json({error:'Campaign not found.'},{status:404})
+ const joined=await (db as any).participation.findFirst({where:{campaignId,userId:user.id}})
+ if(!joined) return NextResponse.json({error:'You can only report a campaign you have joined.'},{status:403})
  if(campaign.ownerId===user.id) return NextResponse.json({error:'You cannot report your own campaign.'},{status:400})
  const existing=await (db as any).campaignReport.findFirst({where:{campaignId,reporterId:user.id,status:'PENDING'}})
  if(existing) return NextResponse.json({error:'You already reported this campaign. It is under review.'},{status:409})
