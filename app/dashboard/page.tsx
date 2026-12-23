@@ -7,6 +7,7 @@ import CampaignReviewButtons from '@/components/CampaignReviewButtons'
 import MarkReadButton from '@/components/MarkReadButton'
 import ReportActions from '@/components/ReportActions'
 import SubmissionActions from '@/components/SubmissionActions'
+import CampaignList from '@/components/CampaignList'
 export const dynamic='force-dynamic'
 export default async function Page({searchParams}:{searchParams:Promise<{section?:string}>}){
  const user:any=await currentUser(); if(!user) redirect('/login')
@@ -16,8 +17,9 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
  const members=isAdmin?await db.user.findMany({include:{profile:true},orderBy:{createdAt:'desc'},take:100}):[]
  const apps=isAdmin?await db.advertiserApplication.findMany({orderBy:{createdAt:'desc'},take:100})
    :await db.advertiserApplication.findMany({where:{applicantId:user.id},orderBy:{createdAt:'desc'}})
- const allCampaigns=isAdmin?await (db as any).campaign.findMany({include:{owner:{include:{profile:true}},_count:{select:{participations:true}}},orderBy:{createdAt:'desc'},take:100}):[]
- const myCampaigns=await (db as any).campaign.findMany({where:{ownerId:user.id},orderBy:{createdAt:'desc'}})
+ const allCampaigns=isAdmin?await (db as any).campaign.findMany({include:{owner:{include:{profile:true}},_count:{select:{participations:true,submissions:true}}},orderBy:{updatedAt:'desc'},take:100}):[]
+ const myCampaigns=await (db as any).campaign.findMany({where:{ownerId:user.id},include:{_count:{select:{participations:true,submissions:true}}},orderBy:{updatedAt:'desc'}})
+ const serialize=(list:any[])=>list.map((c:any)=>({id:c.id,title:c.title,category:c.category,description:c.description,campaignType:c.campaignType,rewardAmountNgn:c.rewardAmountNgn,rewardUnit:c.rewardUnit,commissionPercent:c.commissionPercent,status:c.status,reviewerNote:c.reviewerNote,startDate:c.startDate.toISOString(),endDate:c.endDate.toISOString(),updatedAt:(c.updatedAt||c.createdAt).toISOString(),joined:c._count?.participations||0,submissions:c._count?.submissions||0,ownerName:c.owner?.profile?.displayName||'',ownerEmail:c.owner?.email||'',reports:0}))
  const joined=await (db as any).participation.findMany({where:{userId:user.id},include:{campaign:true},orderBy:{createdAt:'desc'}})
  const submissions=await (db as any).submission.findMany({where:isAdmin?{}:{OR:[{userId:user.id},{campaign:{ownerId:user.id}}]},include:{campaign:true,user:{include:{profile:true}}},orderBy:{createdAt:'desc'},take:100}).catch(()=>[])
  const earnings=await (db as any).earning.findMany({where:{userId:user.id},include:{campaign:true},orderBy:{createdAt:'desc'}}).catch(()=>[])
@@ -65,11 +67,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     {joined.length===0?<p className="muted">You have not joined any campaign yet. <a href="/marketplace">Browse the marketplace</a></p>:
     joined.map((p:any)=><div className="card" key={p.id} style={{marginBottom:12}}><b>{p.campaign.title}</b>
      <p className="muted">Referral code: <b>{p.referralCode}</b></p></div>)}</>}
-   {section==='campaigns'&&<><h1>My created campaigns</h1><p><a className="btn" href="/campaigns/new">Create campaign</a></p>
-    {myCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
-    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Type</th><th>Reward</th><th>Status</th></tr></thead>
-    <tbody>{myCampaigns.map((c:any)=><tr key={c.id}><td>{c.title}{c.reviewerNote&&<div className="muted">{c.reviewerNote}</div>}</td><td>{c.campaignType}</td>
-    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn+' '+c.rewardUnit):'-'}</td><td><span className="badge">{c.status}</span></td></tr>)}</tbody></table></div>}</>}
+   {section==='campaigns'&&<><div className="campaign-head"><div><h1>My created campaigns</h1><p className="muted">Continue drafts, submit for review and track live campaigns.</p></div><a className="btn big" href="/campaigns/new">+ Create campaign</a></div><CampaignList campaigns={serialize(myCampaigns)} mode="mine"/></>}
    {section==='campaign-review'&&isAdmin&&<><h1>Campaign review</h1>
     {allCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Owner</th><th>Reward</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
@@ -79,15 +77,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     <td>{c._count.participations}</td><td><span className="badge">{c.status}</span></td>
     <td><CampaignReviewButtons id={c.id}/></td></tr>)}</tbody></table></div>}</>}
 
-   {section==='all-campaigns'&&isAdmin&&<><h1>All campaigns</h1>
-    {allCampaigns.length===0?<p className="muted">No campaigns created yet.</p>:
-    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Campaign</th><th>Creator</th><th>Reward</th><th>Joined</th><th>Reports</th><th>Status</th><th>Created</th></tr></thead>
-    <tbody>{allCampaigns.map((c:any)=><tr key={c.id}><td><b>{c.title}</b><div className="muted">{c.category}</div></td>
-    <td>{c.owner.profile?.displayName||'-'}<div className="muted">{c.owner.email}</div></td>
-    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn.toLocaleString()+' '+c.rewardUnit):c.campaignType}</td>
-    <td>{c._count.participations}</td>
-    <td>{reports.filter((r:any)=>r.campaignId===c.id&&r.status==='PENDING').length||'-'}</td>
-    <td><span className="badge">{c.status}</span></td><td>{c.createdAt.toLocaleDateString('en-NG')}</td></tr>)}</tbody></table></div>}</>}
+   {section==='all-campaigns'&&isAdmin&&<><div className="campaign-head"><div><h1>All campaigns</h1><p className="muted">Every campaign on ReachEarn, by status.</p></div><a className="btn big" href="/campaigns/new">+ Create campaign</a></div><CampaignList campaigns={serialize(allCampaigns).map((c:any)=>({...c,reports:reports.filter((r:any)=>r.campaignId===c.id&&r.status==='PENDING').length}))} mode="all"/></>}
    {section==='reports'&&isAdmin&&<><h1>Campaign reports</h1>
     {reports.length===0?<div className="card empty"><div className="icon">🛡️</div><h3>No reports</h3><p className="muted">When members report a deceptive campaign, it will appear here.</p></div>:
     reports.map((r:any)=><div className="card" key={r.id} style={{marginBottom:12}}>

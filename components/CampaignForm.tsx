@@ -4,20 +4,20 @@ import { useState } from 'react'
 import Loader from './Loader'
 import { CAMPAIGN_CATEGORIES } from '@/lib/categories'
 import { CAMPAIGN_TYPES,PAID_PER,ELIGIBILITY } from '@/lib/campaigns'
-const CHANNELS=['WhatsApp','Facebook','Instagram','TikTok','X','Telegram','YouTube','Offline']
-export default function CampaignForm(){
- const [f,setF]=useState<any>({campaignType:'fixed_reward',rewardUnit:'per signup',eligibilityLevel:'open',country:'Nigeria',categoryId:''})
- const [channels,setChannels]=useState<string[]>([])
- const [tasks,setTasks]=useState<any[]>([{title:'',instructions:'',channel:'WhatsApp'}])
+const CHANNELS=['WhatsApp','Facebook','Instagram','TikTok','X','Telegram','YouTube','LinkedIn','Audiomack','Offline']
+export default function CampaignForm({initial}:{initial?:any}){
+ const [f,setF]=useState<any>({campaignType:'fixed_reward',rewardUnit:'per signup',eligibilityLevel:'open',country:'Nigeria',categoryId:'',...(initial||{})})
+ const [channels,setChannels]=useState<string[]>(initial?.requiredChannels||[])
+ const [tasks,setTasks]=useState<any[]>(initial?.tasks?.length?initial.tasks:[{title:'',instructions:'',channel:'WhatsApp'}])
  const [msg,setMsg]=useState('');const [busy,setBusy]=useState('')
  async function submit(submitIt:boolean){if(busy)return;setBusy(submitIt?'submit':'draft');setMsg('')
-  const r=await fetch('/api/campaigns',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...f,requiredChannels:channels,tasks,submit:submitIt})})
+  const r=await fetch('/api/campaigns',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...f,id:initial?.id||undefined,requiredChannels:channels,tasks,submit:submitIt})})
   const d=await r.json().catch(()=>({}))
   if(r.ok){window.location.href='/dashboard?section=campaigns';return}
   setBusy('');setMsg(d.error||'Failed.')}
  const inp=(k:string,label:string,type='text')=><label key={k}>{label}<input className="input" type={type} value={f[k]||''} onChange={e=>setF({...f,[k]:e.target.value})}/></label>
  return <form className="form" style={{maxWidth:720}} onSubmit={e=>e.preventDefault()}>
-  <h1 style={{marginTop:0}}>Create campaign</h1>
+  <h1 style={{marginTop:0}}>{initial?.id?'Continue campaign':'Create campaign'}</h1>{initial?.status&&<p><span className="badge">{initial.status}</span>{initial.reviewerNote&&<span className="muted"> {initial.reviewerNote}</span>}</p>}
   {inp('title','Campaign title')}
   <label>Category<select className="input" value={f.categoryId} onChange={e=>setF({...f,categoryId:e.target.value})}><option value="" disabled>Choose a category</option>{CAMPAIGN_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label>
   {inp('objective','Objective')}
@@ -40,7 +40,7 @@ export default function CampaignForm(){
    <label>Instructions<textarea className="input" rows={2} value={t.instructions} onChange={e=>setTasks(tasks.map((x,j)=>j===i?{...x,instructions:e.target.value}:x))}/></label>
    <label>Channel<select className="input" value={t.channel} onChange={e=>setTasks(tasks.map((x,j)=>j===i?{...x,channel:e.target.value}:x))}>{CHANNELS.map(c=><option key={c}>{c}</option>)}</select></label>
   </div>)}
-  <p><button className="btn secondary" onClick={()=>setTasks([...tasks,{title:'',instructions:'',channel:'WhatsApp'}])}>Add another task</button></p>
+  <p style={{display:'flex',gap:10,flexWrap:'wrap'}}><button type="button" className="btn secondary" onClick={()=>setTasks([...tasks,{title:'',instructions:'',channel:'WhatsApp'}])}>Add another task</button>{tasks.length>1&&<button type="button" className="btn secondary" onClick={()=>setTasks(tasks.slice(0,-1))}>Remove last task</button>}</p>
   {msg&&<p className="err">{msg}</p>}
   <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
    <button className="btn" disabled={!!busy} onClick={()=>submit(true)}>{busy==='submit'?<><Loader/> Submitting...</>:'Submit for approval'}</button>
