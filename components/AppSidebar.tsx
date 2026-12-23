@@ -21,8 +21,8 @@ function Icon({name}:{name:string}){
 export default function AppSidebar({role,name,badges={}}:{role:string,name?:string,badges?:any}){
  const [open,setOpen]=useState(false)
  const [section,setSection]=useState('')
+  const pathname=usePathname()
  useEffect(()=>{setSection(new URLSearchParams(window.location.search).get('section')||'')},[pathname])
- const pathname=usePathname()
  const isAdmin=role==='ADMIN'||role==='SUPER_ADMIN'
  const menu:[string,string,string][]=[
   ['/dashboard','home','Overview'],['/dashboard?section=notifications','bell','Notifications'],
