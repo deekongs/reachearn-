@@ -16,7 +16,7 @@ export async function POST(req: Request) {
   platform = platformForLink(linkUrl)
   if (!platform) return NextResponse.json({ error: 'Unsupported link. Use Facebook, X, YouTube, LinkedIn, TikTok, Audiomack, WhatsApp, Telegram or Instagram.' }, { status: 400 })
  }
- if (imageData && (!imageData.startsWith('data:[STRIPPED]) || imageData.length > 2600000))
+ if (imageData && (!imageData.startsWith('data:') || !imageData.includes(';base64,') || imageData.length > 2600000))
   return NextResponse.json({ error: 'Image is too large. Use a smaller screenshot.' }, { status: 400 })
  const pending = await (db as any).submission.findFirst({ where: { campaignId, userId: user.id, status: 'PENDING' } })
  if (pending) return NextResponse.json({ error: 'You already have a submission under review for this campaign.' }, { status: 409 })
