@@ -362,3 +362,8 @@ tr:last-child td { border-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* Page hero (used on campaign edit and other inner pages) */
+.page-hero{margin-bottom:22px}
+.page-hero h1{font-size:clamp(28px,4vw,38px);margin:0 0 6px}
+.page-hero p{color:var(--muted);max-width:680px;font-size:16px;margin:0}
