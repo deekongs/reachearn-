@@ -22,12 +22,13 @@ export default function CampaignForm({initial}:{initial?:any}){
   <label>Category<select className="input" value={f.categoryId} onChange={e=>setF({...f,categoryId:e.target.value})}><option value="" disabled>Choose a category</option>{CAMPAIGN_CATEGORIES.map(c=><option key={c}>{c}</option>)}</select></label>
   {inp('objective','Objective')}
   <label>Description<textarea className="input" rows={4} value={f.description||''} onChange={e=>setF({...f,description:e.target.value})}/></label>
-  <label>Campaign type<select className="input" value={f.campaignType} onChange={e=>setF({...f,campaignType:e.target.value})}>{CAMPAIGN_TYPES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
-  <div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:14}}>
+  <label>Campaign type<select className="input" value={f.campaignType} onChange={e=>setF({...f,campaignType:e.target.value,rewardUnit:e.target.value==='fixed_reward'?'per signup':''})}>{CAMPAIGN_TYPES.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
+  {f.campaignType==='fixed_reward'&&<div style={{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(180px,1fr))',gap:14}}>
    {inp('rewardAmountNgn','Reward (₦)','number')}
    <label>Paid per<select className="input" value={f.rewardUnit} onChange={e=>setF({...f,rewardUnit:e.target.value})}>{PAID_PER.map(p=><option key={p}>{p}</option>)}</select></label>
-  </div>
-  {inp('commissionPercent','Commission % (if commission type)','number')}
+  </div>}
+  {f.campaignType==='non_monetary'&&<label>Reward description<input className="input" placeholder="e.g. 1GB data, ₦500 airtime, free ebook" value={f.rewardUnit||''} onChange={e=>setF({...f,rewardUnit:e.target.value})}/></label>}
+  {f.campaignType==='free'&&<p className="qualify">Free campaigns have no reward. Members join voluntarily, for example for community, charity or awareness campaigns.</p>}
   <label>Qualifying conditions<textarea className="input" rows={3} placeholder="Exactly what counts as a valid result?" value={f.qualifyingConditions||''} onChange={e=>setF({...f,qualifyingConditions:e.target.value})}/></label>
   <label>Who can join<select className="input" value={f.eligibilityLevel} onChange={e=>setF({...f,eligibilityLevel:e.target.value})}>{ELIGIBILITY.map(([v,l])=><option key={v} value={v}>{l}</option>)}</select></label>
   <p><b>Required channels</b></p>

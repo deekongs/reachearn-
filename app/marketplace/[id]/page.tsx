@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 import JoinButton from '@/components/JoinButton'
 import ReportButton from '@/components/ReportButton'
 import SubmitCompletion from '@/components/SubmitCompletion'
+import { rewardLabel } from '@/lib/campaigns'
 export const dynamic='force-dynamic'
 export default async function Page({params}:{params:Promise<{id:string}>}){
  const {id}=await params
@@ -19,8 +20,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
    <div><span className="market-cat">{c.category}</span>
    <h1 style={{margin:'8px 0',fontSize:34}}>{c.title}</h1>
    <p style={{margin:0,opacity:.9}}>By {c.owner.profile?.displayName||'Verified advertiser'} · {c._count.participations} joined · {new Date(c.startDate).toLocaleDateString('en-NG')} to {new Date(c.endDate).toLocaleDateString('en-NG')}</p></div>
-   {c.rewardAmountNgn?<span className="market-reward">₦{c.rewardAmountNgn.toLocaleString()}<small>{c.rewardUnit}</small></span>
-    :c.commissionPercent?<span className="market-reward">{c.commissionPercent}%<small>commission</small></span>:null}
+   <span className="market-reward">{rewardLabel(c)}</span>
   </section>
   <section className="pf-card" style={{marginTop:20}}>
    <h2>About this campaign</h2>
@@ -34,60 +34,12 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     <p className="muted prewrap" style={{margin:'5px 0'}}>{t.instructions}</p>
     {t.channel&&<span className="badge">{t.channel}</span>}</div>)}</>}
    <div style={{marginTop:20,display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}}>
-{user&&c.ownerId===user.id?(
-  <div>
-    <span className="badge">This is your campaign</span>
-    <p className="muted" style={{margin:'8px 0 0'}}>
-      Campaign creators cannot join or earn from their own campaigns.
-    </p>
-    <a className="btn secondary" href="/dashboard?section=submissions" style={{marginTop:12}}>
-      Review submissions
-    </a>
-  </div>
-):user?(
-  <JoinButton campaignId={c.id} joinedCode={mine?.referralCode}/>
-):(
-  <a className="btn big" href="/register">Register to join</a>
-)}    {user&&mine&&c.ownerId!==user.id&&<ReportButton campaignId={c.id}/>}
+    {user?<JoinButton campaignId={c.id} joinedCode={mine?.referralCode}/>:<a className="btn big" href="/register">Register to join</a>}
+    {user&&mine&&<ReportButton campaignId={c.id}/>}
    </div>
   </section>
-  {user&&mine&&c.ownerId!==user.id&&(()=>{
- const latest=mySubs[0]
- if(latest?.status==='PENDING') return (
-  <section className="pf-card" style={{marginTop:20}}>
-   <h2>✅ Already submitted</h2>
-   <p className="muted">
-    Your completion submission is awaiting review. You do not need to submit again.
-   </p>
-   <a className="btn big" href="/dashboard?section=submissions">
-    Check your submission record
-   </a>
-  </section>
- )
- if(latest?.status==='APPROVED') return (
-  <section className="pf-card" style={{marginTop:20}}>
-   <h2>🎉 Submission approved</h2>
-   <p className="muted">
-    Your submission was approved and your earning has been recorded.
-   </p>
-   <a className="btn big" href="/dashboard?section=submissions">
-    View your earnings
-   </a>
-  </section>
- )
- return <>
-  {latest?.status==='REJECTED'&&(
-   <section className="pf-card" style={{marginTop:20}}>
-    <h2>Submission rejected</h2>
-    <p className="muted">
-     {latest.reviewerNote||'Please correct the submission and try again.'}
-    </p>
-   </section>
-  )}
-  <SubmitCompletion campaignId={c.id}/>
- </>
-})()}
-  {mySubs.length>0&&c.ownerId!==user?.id&&<section className="pf-card" style={{marginTop:20}}><h2>Your submissions</h2>
+  {user&&mine&&<SubmitCompletion campaignId={c.id}/>}
+  {mySubs.length>0&&<section className="pf-card" style={{marginTop:20}}><h2>Your submissions</h2>
    {mySubs.map((s:any)=><div key={s.id} style={{padding:'12px 0',borderBottom:'1px solid var(--line)'}}>
     <span className="badge">{s.status}</span> <span className="muted">{s.createdAt.toLocaleString('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>
     {s.linkUrl&&<p><a href={s.linkUrl} target="_blank" rel="noreferrer">{s.platform||'Link'}: {s.linkUrl}</a></p>}

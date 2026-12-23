@@ -2,6 +2,7 @@
 'use client'
 import { useMemo,useState } from 'react'
 import CampaignActions from './CampaignActions'
+import { rewardLabel } from '@/lib/campaigns'
 const FILTERS:[string,string][]=[['ALL','All'],['DRAFT','Drafts'],['SUBMITTED','Pending review'],['APPROVED','Live'],['PAUSED','Paused'],['REJECTED','Rejected'],['INFO_REQUESTED','Changes requested']]
 const label=(s:string)=>s==='APPROVED'?'LIVE':s==='SUBMITTED'?'PENDING REVIEW':s.replace('_',' ')
 export default function CampaignList({campaigns,mode}:{campaigns:any[],mode:'mine'|'all'}){
@@ -36,7 +37,7 @@ export default function CampaignList({campaigns,mode}:{campaigns:any[],mode:'min
     <p className="muted excerpt">{c.description}</p>
     {mode==='all'&&<p className="muted">By <b>{c.ownerName||'Creator'}</b><br/>{c.ownerEmail}</p>}
     <div className="campaign-meta">
-     <span>{c.rewardAmountNgn?'₦'+Number(c.rewardAmountNgn).toLocaleString()+' '+(c.rewardUnit||''):c.commissionPercent?c.commissionPercent+'% commission':c.campaignType.replace('_',' ')}</span>
+     <span>{rewardLabel(c)}</span>
      <span>{c.joined} joined</span>
      <span>{c.submissions} submission{c.submissions===1?'':'s'}</span>
      {c.reports>0&&<span>{c.reports} pending reports</span>}

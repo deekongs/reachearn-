@@ -315,3 +315,19 @@ html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!impor
 .side-head{font-size:10.5px;letter-spacing:.08em}
 .side-user{font-size:13px}
 .sidebar .logo{font-size:21px}
+
+/* ===== Homepage ===== */
+.home-hero{padding-bottom:34px}
+.home-section{margin-top:54px}
+.home-section>h2{font-size:30px;margin:0 0 6px}
+.home-sub{margin:0 0 18px}
+.faq{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.faq details{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 20px}
+.faq summary{font-weight:700;cursor:pointer}
+.faq details p{margin:10px 0 2px;line-height:1.6}
+.home-cta{margin-top:60px;text-align:center;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;border-radius:24px;padding:48px 24px}
+.home-cta h2{margin:0 0 8px;font-size:30px}
+.home-cta p{margin:0 auto 24px;opacity:.92;max-width:520px}
+.home-cta .btn{background:#fff;color:var(--brand)!important}
+.home-cta .btn.secondary{background:transparent;color:#fff!important;border-color:rgba(255,255,255,.7)}
+@media(max-width:640px){.home-section>h2{font-size:24px}.home-cta h2{font-size:24px}}

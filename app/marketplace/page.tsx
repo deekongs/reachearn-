@@ -3,6 +3,7 @@ import { currentUser } from '@/lib/auth'
 import { db } from '@/lib/db'
 import JoinButton from '@/components/JoinButton'
 import ReportButton from '@/components/ReportButton'
+import { rewardLabel } from '@/lib/campaigns'
 export const dynamic='force-dynamic'
 const ICONS:any={Business:'💼',Education:'🎓',Entertainment:'🎬',Finance:'💰',Food:'🍔',Health:'🏥',Music:'🎵',Religion:'⛪',Shopping:'🛍️',Sports:'⚽',Technology:'💻',Travel:'✈️'}
 export default async function Page({searchParams}:{searchParams:Promise<{q?:string,cat?:string}>}){
@@ -35,9 +36,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{q?:stri
    return <article className="market-card" key={c.id}>
     <div className="market-cover"><span className="market-icon">{ICONS[c.category]||'📣'}</span>
      <span className="market-cat">{c.category}</span>
-     {c.rewardAmountNgn?<span className="market-reward">₦{c.rewardAmountNgn.toLocaleString()}<small> {c.rewardUnit}</small></span>
-      :c.commissionPercent?<span className="market-reward">{c.commissionPercent}%<small> commission</small></span>
-      :<span className="market-reward">Free</span>}
+     <span className="market-reward">{rewardLabel(c)}</span>
     </div>
     <div className="market-body">
      <h3>{c.title}</h3><p className="muted excerpt">{c.description.length>140?c.description.slice(0,140).trimEnd()+'…':c.description}</p>
