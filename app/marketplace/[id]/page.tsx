@@ -38,7 +38,42 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     {user&&mine&&<ReportButton campaignId={c.id}/>}
    </div>
   </section>
-  {user&&mine&&<SubmitCompletion campaignId={c.id}/>}
+  {user&&mine&&(()=>{
+ const latest=mySubs[0]
+ if(latest?.status==='PENDING') return (
+  <section className="pf-card" style={{marginTop:20}}>
+   <h2>✅ Already submitted</h2>
+   <p className="muted">
+    Your completion submission is awaiting review. You do not need to submit again.
+   </p>
+   <a className="btn big" href="/dashboard?section=submissions">
+    Check your submission record
+   </a>
+  </section>
+ )
+ if(latest?.status==='APPROVED') return (
+  <section className="pf-card" style={{marginTop:20}}>
+   <h2>🎉 Submission approved</h2>
+   <p className="muted">
+    Your submission was approved and your earning has been recorded.
+   </p>
+   <a className="btn big" href="/dashboard?section=submissions">
+    View your earnings
+   </a>
+  </section>
+ )
+ return <>
+  {latest?.status==='REJECTED'&&(
+   <section className="pf-card" style={{marginTop:20}}>
+    <h2>Submission rejected</h2>
+    <p className="muted">
+     {latest.reviewerNote||'Please correct the submission and try again.'}
+    </p>
+   </section>
+  )}
+  <SubmitCompletion campaignId={c.id}/>
+ </>
+})()}
   {mySubs.length>0&&<section className="pf-card" style={{marginTop:20}}><h2>Your submissions</h2>
    {mySubs.map((s:any)=><div key={s.id} style={{padding:'12px 0',borderBottom:'1px solid var(--line)'}}>
     <span className="badge">{s.status}</span> <span className="muted">{s.createdAt.toLocaleString('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>
