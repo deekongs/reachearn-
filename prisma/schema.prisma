@@ -54,6 +54,7 @@ model User {
   createdAt              DateTime                @default(now())
   updatedAt              DateTime                @updatedAt
   emailVerifiedAt        DateTime?
+  activationPaidAt       DateTime?
   emailVerifyTokenHash   String?
   emailVerifyExpiresAt   DateTime?
   campaigns              Campaign[]
@@ -244,4 +245,51 @@ model Earning {
   amountNgn    Int         @default(0)
   status       String      @default("RECORDED")
   createdAt    DateTime    @default(now())
+}
+
+model LedgerEntry {
+  id String @id
+  userId String
+  type String
+  amountNgn Int
+  reference String @unique
+  description String
+  relatedId String?
+  createdAt DateTime @default(now())
+}
+model BankAccount {
+  id String @id
+  userId String @unique
+  bankName String
+  accountNumber String
+  accountName String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now())
+}
+model Withdrawal {
+  id String @id
+  userId String
+  amountNgn Int
+  feeNgn Int @default(100)
+  netNgn Int
+  status String @default("PENDING")
+  bankName String
+  accountNumber String
+  accountName String
+  reviewerNote String?
+  reviewedById String?
+  reviewedAt DateTime?
+  createdAt DateTime @default(now())
+}
+model Payment {
+  id String @id
+  userId String
+  purpose String
+  amountNgn Int
+  reference String @unique
+  status String @default("PENDING")
+  provider String @default("paystack")
+  providerRef String?
+  paidAt DateTime?
+  createdAt DateTime @default(now())
 }
