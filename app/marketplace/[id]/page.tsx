@@ -34,8 +34,21 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
     <p className="muted prewrap" style={{margin:'5px 0'}}>{t.instructions}</p>
     {t.channel&&<span className="badge">{t.channel}</span>}</div>)}</>}
    <div style={{marginTop:20,display:'flex',gap:12,flexWrap:'wrap',alignItems:'center'}}>
-    {user?<JoinButton campaignId={c.id} joinedCode={mine?.referralCode}/>:<a className="btn big" href="/register">Register to join</a>}
-    {user&&mine&&<ReportButton campaignId={c.id}/>}
+{user&&c.ownerId===user.id?(
+  <div>
+    <span className="badge">This is your campaign</span>
+    <p className="muted" style={{margin:'8px 0 0'}}>
+      Campaign creators cannot join or earn from their own campaigns.
+    </p>
+    <a className="btn secondary" href="/dashboard?section=submissions" style={{marginTop:12}}>
+      Review submissions
+    </a>
+  </div>
+):user?(
+  <JoinButton campaignId={c.id} joinedCode={mine?.referralCode}/>
+):(
+  <a className="btn big" href="/register">Register to join</a>
+)}    {user&&mine&&<ReportButton campaignId={c.id}/>}
    </div>
   </section>
   {user&&mine&&(()=>{
