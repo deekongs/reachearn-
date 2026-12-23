@@ -68,7 +68,7 @@ export async function POST(req: Request) {
     vData['userId'] = user.id
     await db.memberVerification.upsert({
       where: { userId_step: { userId: user.id, step: 'IDENTITY' } },
-      update: { status: 'PENDING', reviewedById: null, reviewedAt: null },
+      update: { status: 'PENDING', reviewerNote: null, reviewedById: null, reviewedAt: null } as any,
       create: vData,
     }).catch(() => null)
   }
