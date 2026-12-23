@@ -8,6 +8,7 @@ import MarkReadButton from '@/components/MarkReadButton'
 import ReportActions from '@/components/ReportActions'
 import SubmissionActions from '@/components/SubmissionActions'
 import CampaignList from '@/components/CampaignList'
+import VerificationQueue from '@/components/VerificationQueue'
 export const dynamic='force-dynamic'
 export default async function Page({searchParams}:{searchParams:Promise<{section?:string}>}){
  const user:any=await currentUser(); if(!user) redirect('/login')
@@ -57,11 +58,8 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Business</th><th>Category</th><th>Contact</th><th>Status</th>{isAdmin&&<th>Action</th>}</tr></thead>
     <tbody>{apps.map(a=><tr key={a.id}><td>{a.businessName}{a.reviewerNote&&<div className="muted">{a.reviewerNote}</div>}</td><td>{a.category}</td><td>{a.email}</td><td><span className="badge">{a.status}</span></td>
     {isAdmin&&<td><ReviewButtons kind="application" id={a.id}/></td>}</tr>)}</tbody></table></div>}</>}
-   {section==='verifications'&&isAdmin&&<><h1>Verification queue</h1>
-    {verifs.length===0?<p className="muted">Nothing pending.</p>:
-    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Member</th><th>Step</th><th>ID</th><th>Action</th></tr></thead>
-    <tbody>{verifs.map(v=><tr key={v.id}><td>{v.user.profile?.displayName||v.user.email}</td><td>{v.step}</td><td>{v.user.profile?.idType||'-'} {v.user.profile?.idLast4?'••'+v.user.profile.idLast4:''}{v.user.profile?.idName&&<div className="muted" style={{fontSize:12}}>ID name: {v.user.profile.idName}</div>}{(v.user.profile as any)?.idImageData&&<div style={{marginTop:6}}><a href={(v.user.profile as any).idImageData} target="_blank" rel="noreferrer"><img src={(v.user.profile as any).idImageData} alt="ID photo" style={{width:110,borderRadius:8,border:'1px solid var(--line)'}}/></a></div>}</td>
-    <td><ReviewButtons kind="verification" id={v.id}/></td></tr>)}</tbody></table></div>}</>}
+   {section==='verifications'&&isAdmin&&<><div className="page-hero"><h1>Verification queue</h1><p>{verifs.length} pending review{verifs.length===1?'':'s'}. Compare the account name, ID name and ID photo before approving. Tap a photo to enlarge it here.</p></div>
+    <VerificationQueue items={verifs.map((v:any)=>({id:v.id,step:v.step,email:v.user.email,accountName:v.user.profile?.displayName||'',submittedAt:new Date(v.createdAt).toLocaleDateString('en-NG',{day:'numeric',month:'short',year:'numeric'}),profile:{displayName:v.user.profile?.displayName,phone:v.user.profile?.phone,idType:v.user.profile?.idType,idName:v.user.profile?.idName,idFirst3:(v.user.profile as any)?.idFirst3,idLast4:v.user.profile?.idLast4,idImageData:(v.user.profile as any)?.idImageData}}))}/></>}
 
    {section==='joined'&&<><h1>My campaigns</h1>
     {joined.length===0?<p className="muted">You have not joined any campaign yet. <a href="/marketplace">Browse the marketplace</a></p>:

@@ -8,7 +8,7 @@ export default function ProfileForm({p}:{p:any}){
  const [f,setF]=useState({displayName:p?.displayName||'',phone:p?.phone||'',city:p?.city||'',bio:p?.bio||'',idType:normalizeType(p?.idType||'NIN'),idNumber:'',idName:p?.idName||''})
  const [idImage,setIdImage]=useState('')
  const [imgInfo,setImgInfo]=useState('')
- const needsImage=f.idType!=="NIN"
+ const needsImage=true
  async function pickImage(file:File|undefined){
   if(!file)return
   if(!file.type.startsWith('image/')){setMsg('Please choose an image file (JPG or PNG).');return}
@@ -68,7 +68,7 @@ export default function ProfileForm({p}:{p:any}){
      :<label>{f.idType==='International passport'?'Passport number':'Voter identification number (VIN)'}<input className="input" maxLength={20} placeholder={p?.idLast4&&normalizeType(p?.idType||'')===f.idType?'Saved, ending in '+p.idLast4+' — enter only to change':'Enter the number on the card'} value={f.idNumber} onChange={e=>setF({...f,idNumber:e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,20)})}/></label>}
    </div>
    {needsImage&&<div style={{marginTop:14}}>
-    <label>Photo of your {f.idType==='International passport'?'international passport data page':"voter's card"}
+    <label>Photo of your {f.idType==='NIN'?'NIN card or slip':f.idType==='International passport'?'international passport data page':"voter's card"}
      <input className="input" type="file" accept="image/*" onChange={e=>pickImage(e.target.files?.[0])}/></label>
     <p className="help">Take a clear photo. It is compressed automatically to a maximum of 100KB before uploading, so large phone photos are fine.{p?.hasIdImage&&normalizeType(p?.idType||'')===f.idType?' A photo is already saved; upload a new one only to replace it.':''}</p>
     {imgInfo&&<p className="help">{imgInfo}</p>}
