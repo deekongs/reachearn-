@@ -60,7 +60,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
    {section==='verifications'&&isAdmin&&<><h1>Verification queue</h1>
     {verifs.length===0?<p className="muted">Nothing pending.</p>:
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Member</th><th>Step</th><th>ID</th><th>Action</th></tr></thead>
-    <tbody>{verifs.map(v=><tr key={v.id}><td>{v.user.profile?.displayName||v.user.email}</td><td>{v.step}</td><td>{v.user.profile?.idType||'-'} {v.user.profile?.idLast4?'••'+v.user.profile.idLast4:''}</td>
+    <tbody>{verifs.map(v=><tr key={v.id}><td>{v.user.profile?.displayName||v.user.email}</td><td>{v.step}</td><td>{v.user.profile?.idType||'-'} {v.user.profile?.idLast4?'••'+v.user.profile.idLast4:''}{v.user.profile?.idName&&<div className="muted" style={{fontSize:12}}>ID name: {v.user.profile.idName}</div>}{(v.user.profile as any)?.idImageData&&<div style={{marginTop:6}}><a href={(v.user.profile as any).idImageData} target="_blank" rel="noreferrer"><img src={(v.user.profile as any).idImageData} alt="ID photo" style={{width:110,borderRadius:8,border:'1px solid var(--line)'}}/></a></div>}</td>
     <td><ReviewButtons kind="verification" id={v.id}/></td></tr>)}</tbody></table></div>}</>}
 
    {section==='joined'&&<><h1>My campaigns</h1>
