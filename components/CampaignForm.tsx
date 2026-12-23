@@ -42,7 +42,7 @@ export default function CampaignForm({initial}:{initial?:any}){
    <label>Channel<select className="input" value={t.channel} onChange={e=>setTasks(tasks.map((x,j)=>j===i?{...x,channel:e.target.value}:x))}>{CHANNELS.map(c=><option key={c}>{c}</option>)}</select></label>
   </div>)}
   <p style={{display:'flex',gap:10,flexWrap:'wrap'}}><button type="button" className="btn secondary" onClick={()=>setTasks([...tasks,{title:'',instructions:'',channel:'WhatsApp'}])}>Add another task</button>{tasks.length>1&&<button type="button" className="btn secondary" onClick={()=>setTasks(tasks.slice(0,-1))}>Remove last task</button>}</p>
-  {msg&&<p className="err">{msg}</p>}
+  {msg&&<p className="err">{msg.includes('/advertiser/activate')?<>{msg.replace('/advertiser/activate','')} <a href="/advertiser/activate" style={{textDecoration:'underline'}}>Pay activation fee →</a></>:msg}</p>}
   <div style={{display:'flex',gap:10,flexWrap:'wrap'}}>
    <button className="btn" disabled={!!busy} onClick={()=>submit(true)}>{busy==='submit'?<><Loader/> Submitting...</>:'Submit for approval'}</button>
    <button className="btn secondary" disabled={!!busy} onClick={()=>submit(false)}>{busy==='draft'?<><Loader/> Saving...</>:'Save draft'}</button>

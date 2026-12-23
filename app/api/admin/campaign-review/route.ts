@@ -5,6 +5,7 @@ import { db } from '@/lib/db'
 // Allowed status transitions. Anything else is rejected server-side,
 // even if a stale page or direct API call requests it.
 const TRANSITIONS: Record<string, string[]> = {
+  SUBMITTED: ['APPROVED', 'INFO_REQUESTED', 'REJECTED'],
   PENDING: ['APPROVED', 'INFO_REQUESTED', 'REJECTED'],
   UNDER_REVIEW: ['APPROVED', 'INFO_REQUESTED', 'REJECTED'],
   INFO_REQUESTED: ['REJECTED'],

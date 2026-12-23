@@ -7,6 +7,11 @@ type Action = { decision: string; label: string; primary?: boolean; danger?: boo
 // Only the transitions that make sense for each status are offered.
 // The server enforces the same map, so this is not just cosmetic.
 const ACTIONS: Record<string, Action[]> = {
+  SUBMITTED: [
+    { decision: 'APPROVED', label: 'Approve', primary: true },
+    { decision: 'INFO_REQUESTED', label: 'Request info', needsNote: true },
+    { decision: 'REJECTED', label: 'Reject', danger: true, needsNote: true },
+  ],
   PENDING: [
     { decision: 'APPROVED', label: 'Approve', primary: true },
     { decision: 'INFO_REQUESTED', label: 'Request info', needsNote: true },

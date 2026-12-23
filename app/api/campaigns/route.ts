@@ -44,6 +44,7 @@ export async function PATCH(req:Request){
   return NextResponse.json({ok:true})
  }
  if(b.action==='submit'){
+  if(user.role==='ADVERTISER'&&!user.activationPaidAt) return NextResponse.json({error:'Pay the one-time ₦1,000 advertiser activation fee before submitting a campaign. Go to /advertiser/activate'},{status:402})
   if(!['DRAFT','REJECTED','INFO_REQUESTED'].includes(c.status)) return NextResponse.json({error:'This campaign cannot be submitted now.'},{status:409})
   if(c.title.length<3||!c.category||c.description.length<20||!c.tasks.length)
    return NextResponse.json({error:'Complete the campaign before submitting.'},{status:400})

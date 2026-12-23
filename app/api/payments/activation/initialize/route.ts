@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server'
 import { currentUser, newId } from '@/lib/auth'
 import { db } from '@/lib/db'
-import { paystackEnabled, paystackInitialize } from '@/lib/paystack'
+import { paystackConfigError, paystackInitialize } from '@/lib/paystack'
 import { ACTIVATION_FEE_NGN } from '@/lib/wallet'
 export async function POST() {
   const user: any = await currentUser()
@@ -11,8 +11,8 @@ export async function POST() {
   if (user.role !== 'ADVERTISER')
     return NextResponse.json({ error: 'Only approved advertisers pay the activation fee.' }, { status: 403 })
   if (user.activationPaidAt) return NextResponse.json({ error: 'Activation fee already paid.' }, { status: 409 })
-  if (!paystackEnabled())
-    return NextResponse.json({ error: 'Online payment is not switched on yet. Please contact admin.' }, { status: 503 })
+  const configError = paystackConfigError()
+  if (configError) return NextResponse.json({ error: configError }, { status: 503 })
   const reference = 'RE-ACT-' + newId()
   const data: any = { id: newId(), purpose: 'ACTIVATION', amountNgn: ACTIVATION_FEE_NGN, reference, status: 'PENDING', provider: 'paystack' }
   data['userId'] = user.id

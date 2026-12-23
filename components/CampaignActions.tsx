@@ -6,12 +6,12 @@ export default function CampaignActions({id,status}:{id:string,status:string}){
  const [busy,setBusy]=useState('')
  async function act(action:string){
   if(busy)return
-  if(action==='delete'&&!confirm('Delete this draft permanently?'))return
+  if(action==='delete'&&!confirm('Delete this campaign permanently? This cannot be undone.'))return
   setBusy(action)
   const r=await fetch('/api/campaigns',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,action})})
   const d=await r.json().catch(()=>({}))
   if(r.ok)window.location.reload()
-  else{setBusy('');alert(d.error||'Failed.')}
+  else{setBusy('');if(String(d.error||'').includes('/advertiser/activate')){window.location.href='/advertiser/activate';return}alert(d.error||'Failed.')}
  }
  const editable=['DRAFT','REJECTED','INFO_REQUESTED'].includes(status)
  return <div className="campaign-actions">

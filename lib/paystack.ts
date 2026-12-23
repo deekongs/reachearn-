@@ -1,7 +1,15 @@
 import { db } from '@/lib/db'
-const SECRET = () => process.env.PAYSTACK_SECRET_KEY || ''
+const clean = (v?: string) => (v || '').trim().replace(/^["']|["']$/g, '')
+const SECRET = () => clean(process.env.PAYSTACK_SECRET_KEY)
 export function paystackEnabled() {
-  return process.env.PAYMENTS_ENABLED === 'true' && !!SECRET()
+  return ['true', '1', 'yes'].includes(clean(process.env.PAYMENTS_ENABLED).toLowerCase()) && !!SECRET()
+}
+export function paystackConfigError(): string | null {
+  if (!['true', '1', 'yes'].includes(clean(process.env.PAYMENTS_ENABLED).toLowerCase()))
+    return 'Payments are switched off (PAYMENTS_ENABLED is not true in this deployment).'
+  if (!SECRET())
+    return 'Paystack secret key is missing in this deployment (PAYSTACK_SECRET_KEY). Add it in Vercel for Production, then redeploy.'
+  return null
 }
 export async function paystackInitialize(email: string, amountKobo: number, reference: string, metadata: any) {
   const r = await fetch('https://api.paystack.co/transaction/initialize', {

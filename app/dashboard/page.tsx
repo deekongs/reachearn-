@@ -67,11 +67,7 @@ export default async function Page({searchParams}:{searchParams:Promise<{section
     {joined.length===0?<p className="muted">You have not joined any campaign yet. <a href="/marketplace">Browse the marketplace</a></p>:
     joined.map((p:any)=><div className="card" key={p.id} style={{marginBottom:12}}><b>{p.campaign.title}</b>
      <p className="muted">Referral code: <b>{p.referralCode}</b></p></div>)}</>}
-   {section==='campaigns'&&<><h1>My created campaigns</h1><p><a className="btn" href="/campaigns/new">Create campaign</a></p>
-    {myCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
-    <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Type</th><th>Reward</th><th>Status</th></tr></thead>
-    <tbody>{myCampaigns.map((c:any)=><tr key={c.id}><td>{c.title}{c.reviewerNote&&<div className="muted">{c.reviewerNote}</div>}</td><td>{c.campaignType}</td>
-    <td>{c.rewardAmountNgn?('₦'+c.rewardAmountNgn+' '+c.rewardUnit):'-'}</td><td><span className="badge">{c.status}</span></td></tr>)}</tbody></table></div>}</>}
+   {section==='campaigns'&&<><div className="campaign-head"><div><h1>My created campaigns</h1><p className="muted">Continue drafts, submit for review and track live campaigns.</p></div><a className="btn big" href="/campaigns/new">+ Create campaign</a></div><CampaignList campaigns={serialize(myCampaigns)} mode="mine"/></>}
    {section==='campaign-review'&&isAdmin&&<><h1>Campaign review</h1>
     {allCampaigns.length===0?<p className="muted">No campaigns yet.</p>:
     <div className="card tablewrap" style={{padding:0}}><table><thead><tr><th>Title</th><th>Owner</th><th>Reward</th><th>Joined</th><th>Status</th><th>Action</th></tr></thead>
