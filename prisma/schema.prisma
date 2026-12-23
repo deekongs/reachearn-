@@ -59,6 +59,8 @@ model User {
   campaigns              Campaign[]
   participations         Participation[]
   campaignReports        CampaignReport[]
+  submissions Submission[]
+  earnings Earning[]
 }
 
 model Profile {
@@ -176,6 +178,8 @@ model Campaign {
   tasks CampaignTask[]
   participations Participation[]
   reports CampaignReport[]
+  submissions Submission[]
+  earnings Earning[]
 }
 
 model CampaignTask {
@@ -210,4 +214,34 @@ model CampaignReport {
   status     String    @default("PENDING")
   reviewedAt DateTime?
   createdAt  DateTime  @default(now())
+}
+
+model Submission {
+  id           String    @id
+  campaignId   String
+  campaign     Campaign  @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  linkUrl      String?
+  platform     String?
+  imageData    String?
+  note         String?
+  status       String    @default("PENDING")
+  reviewerNote String?
+  reviewedAt   DateTime?
+  createdAt    DateTime  @default(now())
+  earning      Earning?
+}
+
+model Earning {
+  id           String      @id
+  userId       String
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  campaignId   String
+  campaign     Campaign    @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  submissionId String?     @unique
+  submission   Submission? @relation(fields: [submissionId], references: [id])
+  amountNgn    Int         @default(0)
+  status       String      @default("RECORDED")
+  createdAt    DateTime    @default(now())
 }
