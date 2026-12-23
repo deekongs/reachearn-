@@ -350,3 +350,11 @@ html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!impor
 }
 .reject-note{background:#fef2f2;border:1px solid #fecaca;color:#7f1d1d;border-radius:14px;padding:14px;margin:12px 0;line-height:1.5}
 [data-theme='dark'] .reject-note{background:#2a1215;border-color:#5b2126;color:#fecaca}
+
+
+/* ===== Sticky header ===== */
+html,body{overflow-x:clip}
+.header{position:sticky;top:0;z-index:70}
+@media(min-width:861px){
+ .header{height:65px;box-sizing:border-box;padding-top:0;padding-bottom:0;flex-wrap:nowrap}
+}
