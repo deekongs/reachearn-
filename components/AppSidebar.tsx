@@ -13,7 +13,7 @@ const I:any={
  check:<><circle cx="12" cy="12" r="9"/><path d="M8.5 12.5l2.5 2.5 4.5-5.5"/></>,
  flag:<path d="M5 21V4m0 1h12l-2.5 3.5L17 12H5"/>,
  plus:<><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></>,
- wallet:<><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16.5 15h.01"/>,
+ wallet:<><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16.5 15h.01"/></>,
  mega:<path d="M3 11v3l4 1 11 5V5L7 10H3zM7 15v4a2 2 0 0 0 4 0v-3"/>,
 }
 function Icon({name}:{name:string}){
