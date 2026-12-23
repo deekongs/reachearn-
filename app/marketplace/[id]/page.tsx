@@ -48,10 +48,10 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
   <JoinButton campaignId={c.id} joinedCode={mine?.referralCode}/>
 ):(
   <a className="btn big" href="/register">Register to join</a>
-)}    {user&&mine&&<ReportButton campaignId={c.id}/>}
+)}    {user&&mine&&c.ownerId!==user.id&&<ReportButton campaignId={c.id}/>}
    </div>
   </section>
-  {user&&mine&&(()=>{
+  {user&&mine&&c.ownerId!==user.id&&(()=>{
  const latest=mySubs[0]
  if(latest?.status==='PENDING') return (
   <section className="pf-card" style={{marginTop:20}}>
@@ -87,7 +87,7 @@ export default async function Page({params}:{params:Promise<{id:string}>}){
   <SubmitCompletion campaignId={c.id}/>
  </>
 })()}
-  {mySubs.length>0&&<section className="pf-card" style={{marginTop:20}}><h2>Your submissions</h2>
+  {mySubs.length>0&&c.ownerId!==user?.id&&<section className="pf-card" style={{marginTop:20}}><h2>Your submissions</h2>
    {mySubs.map((s:any)=><div key={s.id} style={{padding:'12px 0',borderBottom:'1px solid var(--line)'}}>
     <span className="badge">{s.status}</span> <span className="muted">{s.createdAt.toLocaleString('en-NG',{timeZone:'Africa/Lagos',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}</span>
     {s.linkUrl&&<p><a href={s.linkUrl} target="_blank" rel="noreferrer">{s.platform||'Link'}: {s.linkUrl}</a></p>}
