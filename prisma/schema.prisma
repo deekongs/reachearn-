@@ -79,6 +79,8 @@ model Profile {
   idHash      String?  @unique
   inviteCode  String   @unique @default(cuid())
   invitedById String?
+  idName String?
+  idImageData String?
 }
 
 model MemberVerification {
