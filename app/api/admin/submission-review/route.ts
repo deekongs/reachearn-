@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { currentUser, newId } from '@/lib/auth'
 import { db } from '@/lib/db'
+import { addLedger } from '@/lib/wallet'
 
 export async function POST(req: Request) {
   const user: any = await currentUser()
@@ -43,6 +44,8 @@ export async function POST(req: Request) {
       e.userId = sub.userId
       earning = await (db as any).earning.create({ data: e })
     }
+    if (earning && earning.amountNgn > 0)
+      await addLedger(sub.userId, 'EARNING', earning.amountNgn, 'earning-' + earning.id, 'Earning from "' + sub.campaign.title + '"', earning.id).catch(() => null)
   }
   try {
     const n: any = {

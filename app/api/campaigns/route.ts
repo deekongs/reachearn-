@@ -6,6 +6,8 @@ export async function POST(req:Request){
  const user:any=await currentUser()
  if(!user) return NextResponse.json({error:'Log in first.'},{status:401})
  if(!['ADVERTISER','ADMIN','SUPER_ADMIN'].includes(user.role)) return NextResponse.json({error:'Only approved advertisers can create campaigns.'},{status:403})
+ const bPeek=await req.clone().json().catch(()=>({}))
+ if(bPeek.submit&&user.role==='ADVERTISER'&&!user.activationPaidAt) return NextResponse.json({error:'Pay the one-time ₦1,000 advertiser activation fee before submitting a campaign. Go to /advertiser/activate'},{status:402})
  const b=await req.json().catch(()=>({})); const g=(k:string)=>String(b[k]||'').trim()
  if(g('title').length<3||!g('categoryId')||g('description').length<20||!g('startDate')||!g('endDate')) return NextResponse.json({error:'Complete title, category, description (20+ characters) and dates.'},{status:400})
  const type=['fixed_reward','non_monetary','free'].includes(g('campaignType'))?g('campaignType'):'fixed_reward'
