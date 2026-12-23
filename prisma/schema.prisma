@@ -81,6 +81,7 @@ model Profile {
   invitedById String?
   idName String?
   idImageData String?
+  idFirst3 String?
 }
 
 model MemberVerification {
