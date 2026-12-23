@@ -15,16 +15,8 @@ export default function SubmitCompletion({campaignId}:{campaignId:string}){
  async function send(){if(busy)return;setBusy(true);setMsg('')
   const r=await fetch('/api/submissions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({campaignId,linkUrl,imageData,note})})
   const d=await r.json().catch(()=>({}));setBusy(false);setOk(r.ok)
-  if(r.ok){
- setMsg('Submission sent for review. Redirecting to your submission record...')
- setTimeout(()=>{window.location.href='/dashboard?section=submissions'},1200)
-}else if(r.status===409){
- setOk(true)
- setMsg('You have already submitted this campaign. Redirecting to your submission record...')
- setTimeout(()=>{window.location.href='/dashboard?section=submissions'},1200)
-}else{
- setMsg(d.error||'Failed.')
-}}
+  if(r.ok){window.location.href='/dashboard?section=submissions';return}
+  setMsg(d.error||'Failed. Please try again.')}
  return <section className="pf-card" style={{marginTop:20}}>
   <h2>✅ Submit completion</h2>
   <p className="muted">Paste the link to your post, upload a screenshot, or both. Supported links: Facebook, X, YouTube, LinkedIn, TikTok, Audiomack, WhatsApp, Telegram, Instagram.</p>

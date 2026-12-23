@@ -9,7 +9,7 @@ export default function SubmissionActions({id}:{id:string}){
   setBusy(decision)
   const r=await fetch('/api/admin/submission-review',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,decision,note})})
   const d=await r.json().catch(()=>({}))
-  if(r.ok)window.location.reload();else{setBusy('');alert(d.error||'Failed.')}}
+  if(r.ok)window.location.reload();else{setBusy('');alert(d.error||'Failed. Please refresh to check the current status.')}}
  return <div>
   <input className="input" placeholder="Note / rejection reason" value={note} onChange={e=>setNote(e.target.value)}/>
   <div style={{display:'flex',gap:8,flexWrap:'wrap'}}>
