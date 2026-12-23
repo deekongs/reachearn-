@@ -39,6 +39,14 @@ export async function settleActivationPayment(reference: string) {
   await (db as any).payment.update({ where: { id: payment.id }, data: { status: 'SUCCESS', providerRef: String(d.id), paidAt: new Date() } })
   if (payment.purpose === 'ACTIVATION') {
     await (db as any).user.update({ where: { id: payment.userId }, data: { activationPaidAt: new Date() } })
+    // Keep the legacy FEE verification record in sync so no screen shows it pending.
+    const feeData: any = { step: 'FEE', status: 'APPROVED', feeAmountNgn: payment.amountNgn, reviewedAt: new Date() }
+    feeData['userId'] = payment.userId
+    await db.memberVerification.upsert({
+      where: { userId_step: { userId: payment.userId, step: 'FEE' } },
+      update: { status: 'APPROVED', feeAmountNgn: payment.amountNgn, reviewedAt: new Date() },
+      create: feeData,
+    }).catch(() => null)
     const n: any = { id: 'ntf-' + payment.id, title: 'Advertiser activated', body: 'Your one-time activation fee is confirmed. You can now submit campaigns for review.' }
     n['userId'] = payment.userId
     await db.notification.create({ data: n }).catch(() => null)
