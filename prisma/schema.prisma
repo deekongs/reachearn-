@@ -96,6 +96,7 @@ model MemberVerification {
   createdAt    DateTime         @default(now())
 
   @@unique([userId, step])
+  reviewerNote String?
 }
 
 model AdvertiserApplication {
