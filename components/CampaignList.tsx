@@ -43,7 +43,7 @@ export default function CampaignList({campaigns,mode}:{campaigns:any[],mode:'min
     </div>
     <p className="muted campaign-dates">{new Date(c.startDate).toLocaleDateString('en-NG')} to {new Date(c.endDate).toLocaleDateString('en-NG')} · Updated {new Date(c.updatedAt).toLocaleDateString('en-NG')}</p>
     {c.reviewerNote&&<p className="qualify">{c.reviewerNote}</p>}
-    {mode==='mine'?<CampaignActions id={c.id} status={c.status}/>:
+    {mode==='mine'||c.isMine?<CampaignActions id={c.id} status={c.status}/>:
      <div className="campaign-actions">
       {c.status==='APPROVED'&&<a className="btn secondary" href={'/marketplace/'+c.id}>View live</a>}
       <a className="btn secondary" href="/dashboard?section=campaign-review">Review queue</a>
