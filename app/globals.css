@@ -244,3 +244,14 @@ html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!impor
 /* ===== Fix: drawer desktop leak, preserve line breaks ===== */
 @media(min-width:861px){.drawer,.drawer-btn{display:none!important}}
 .prewrap{white-space:pre-wrap;word-break:break-word}
+
+/* ===== Permanent sidebar shell, excerpt ===== */
+.shell-content{min-width:0}
+.shell .sidebar{position:sticky;top:65px;height:calc(100vh - 65px);overflow-y:auto}
+.excerpt{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;line-height:1.55}
+@media(min-width:861px){.shell .drawer{display:flex!important}}
+@media(max-width:860px){
+ .shell{grid-template-columns:1fr}
+ .shell .sidebar{position:fixed;top:0;height:100dvh}
+ .shell-content{padding-top:6px}
+}

@@ -40,16 +40,15 @@ export default async function Page({searchParams}:{searchParams:Promise<{q?:stri
       :<span className="market-reward">Free</span>}
     </div>
     <div className="market-body">
-     <h3>{c.title}</h3><p className="muted prewrap">{c.description}</p>
-     {c.qualifyingConditions&&<p className="qualify prewrap"><b>Qualifies when:</b> {c.qualifyingConditions}</p>}
-     <div className="market-meta">
+     <h3>{c.title}</h3><p className="muted excerpt">{c.description.length>140?c.description.slice(0,140).trimEnd()+'…':c.description}</p>
+          <div className="market-meta">
       <span>👤 {c.owner.profile?.displayName||'Verified advertiser'}</span>
       <span>👥 {c._count.participations} joined</span>
       <span>⏳ Ends {new Date(c.endDate).toLocaleDateString('en-NG',{day:'numeric',month:'short'})}</span>
      </div>
      {pct!==null&&<><div className="progress small"><div style={{width:pct+'%'}}/></div>
       <small className="muted">{c._count.participations} of {c.maxParticipants} slots filled</small></>}
-     <div className="card-action">{user?<JoinButton campaignId={c.id} joinedCode={codeFor(c.id)}/>:<a className="btn" href="/register">Register to join</a>}
+     <div className="card-action"><a className="btn secondary" href={'/marketplace/'+c.id} style={{marginBottom:10}}>View full details →</a>{user?<JoinButton campaignId={c.id} joinedCode={codeFor(c.id)}/>:<a className="btn" href="/register">Register to join</a>}
      {user&&codeFor(c.id)&&<ReportButton campaignId={c.id}/>}</div>
     </div>
    </article>})}</section>}
