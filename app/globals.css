@@ -276,3 +276,36 @@ html:not([data-theme=dark]) .sidebar a.side-link.active{background:#07301d!impor
 .campaign-dates{font-size:13px}
 .campaign-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto;padding-top:8px}
 @media(max-width:640px){.campaign-grid{grid-template-columns:1fr}.campaign-actions .btn{flex:1;text-align:center}}
+
+/* ===== Revamp: campaign page + dark theme fixes ===== */
+.campaign-grid{grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))}
+.campaign-card{background:var(--card)}
+.campaign-meta span{background:rgba(22,163,74,.10);color:inherit;border:1px solid rgba(22,163,74,.18)}
+.campaign-stats .card{position:relative;overflow:hidden}
+.campaign-stats .card:before{content:"";position:absolute;inset:0 auto 0 0;width:4px;background:linear-gradient(180deg,#16a34a,#f59e0b)}
+.campaign-toolbar .input{width:100%}
+.chip{cursor:pointer}
+.sidebar{scrollbar-width:thin;scrollbar-color:rgba(22,163,74,.35) transparent}
+.sidebar::-webkit-scrollbar{width:5px}
+.sidebar::-webkit-scrollbar-thumb{background:rgba(22,163,74,.35);border-radius:999px}
+.sidebar::-webkit-scrollbar-track{background:transparent}
+/* Dark theme */
+[data-theme='dark'] .campaign-card{background:#101a14;border-color:#223528;box-shadow:0 12px 32px rgba(0,0,0,.35)}
+[data-theme='dark'] .campaign-meta span{background:rgba(34,197,94,.14);border-color:rgba(34,197,94,.28);color:#d7f5e3}
+[data-theme='dark'] .status-draft{background:#2a332d;color:#cbd5d1}
+[data-theme='dark'] .status-submitted{background:#3a2f14;color:#fcd34d}
+[data-theme='dark'] .status-approved{background:#123524;color:#4ade80}
+[data-theme='dark'] .status-rejected{background:#3b1d1d;color:#fca5a5}
+[data-theme='dark'] .status-info_requested{background:#3a2814;color:#fdba74}
+[data-theme='dark'] .status-paused{background:#232946;color:#a5b4fc}
+[data-theme='dark'] .chip{background:#14211a;border-color:#2a3d31;color:#d7e6dc}
+[data-theme='dark'] .chip.on{background:#22c55e;border-color:#22c55e;color:#04150a}
+[data-theme='dark'] .side-link.active{background:#14532d!important;color:#eafff1!important}
+[data-theme='dark'] .side-link.active .badge{background:#22c55e;color:#04150a}
+[data-theme='dark'] .badge{background:#1d2f24;color:#b9e8cb}
+[data-theme='dark'] .input{background:#0d1711;border-color:#2a3d31;color:#eef7f0}
+[data-theme='dark'] .input::placeholder{color:#7d9385}
+[data-theme='dark'] .qualify{background:#2a2110;color:#fde68a;border-color:#57451a}
+[data-theme='dark'] .btn.secondary{background:transparent;border-color:#2f7a4d;color:#4ade80}
+[data-theme='dark'] .campaign-stats .card{background:#101a14;border-color:#223528}
+@media(max-width:640px){.campaign-head .btn{width:100%;text-align:center}}
